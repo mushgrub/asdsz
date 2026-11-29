@@ -236,13 +236,13 @@ summary(correlation_mod_FU2,fit.measures=T,standardized=TRUE)
 Finally, we look at the associations between all individual autism and schizotypy subscales and: (a) aberrant salience; (b) sensory sensitivity; (c) rational-experiential thinking style; and (d) processing style. AI was used to aid in the generation of correlation matrix. 
 
 Key for the correlation matrix:
-Note that all "original" Autism Quotient (AQ) subscales only included items retained in the AQ factor structure from Zhu et al. (2022). All "new" AQ items refer subscales composed of items that were retained in Follow Up 2.
+Note that all "original" Autism Quotient (AQ) subscales only included items retained in the AQ factor structure from Zhu et al. (2022). All "new" AQ items refer to subscales composed of items that were retained in Follow Up 2.
 
-1. original_AQ_social_anhedonia_FU2 = Zhu et al., (2022) Autism Quotient Social (AQ) Anhedonia (AQ29-AQ34)
-2. original_AQ_pattern_FU2 = Zhu et al., (2022) AQ Interest in Details and Patterns (AQ8-AQ12)
-3. original_AQ_social_cognition_FU2 = Zhu et al., (2022) AQ Social Cognition (AQ21-AQ25)
-4. original_AQ_social_discourse_FU2 = Zhu et al., (2022) AQ Social Discourse Convention (AQ1-AQ3)
-5. original_AQ_imagination_FU2 = Zhu et al., (2022) AQ Imagination Ability (AQ14-AQ18)
+1. original_AQ_social_anhedonia_FU2 = Autism Quotient Social (AQ) Anhedonia (AQ29-AQ34)
+2. original_AQ_pattern_FU2 = Interest in Details and Patterns (AQ8-AQ12)
+3. original_AQ_social_cognition_FU2 = AQ Social Cognition (AQ21-AQ25)
+4. original_AQ_social_discourse_FU2 = AQ Social Discourse Convention (AQ1-AQ3)
+5. original_AQ_imagination_FU2 = AQ Imagination Ability (AQ14-AQ18)
 6. new_AQ_social_anhedonia_FU2 = AQ Social Anhedonia (AQ29-AQ34)
 7. new_AQ_pattern_FU2 = AQ Interest in Details/Patterns (AQ29-AQ34)
 8. new_AQ_social_cogition_FU2 = AQ Social Cognition
