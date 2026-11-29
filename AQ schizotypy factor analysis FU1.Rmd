@@ -298,6 +298,39 @@ summary(correlation_mod,fit.measures=T,standardized=TRUE)
 
 Finally, we look at the associations between all individual autism and schizotypy subscales with aberrant salience and sensory sensitivity.
 
+##Key for the correlation matrix:
+### Note that all "original" Autism Quotient (AQ) subscales only included items retained in the AQ factor structure from Zhu et al. (2022). All "new" AQ items refer subscales composed of items that were retained in Follow Up 2.
+
+1. original_AQ_social_anhedonia = Zhu et al., (2022) Autism Quotient Social (AQ) Anhedonia (AQ36-AQ41)
+2. original_AQ_pattern = Zhu et al., (2022) AQ Interest in Details and Patterns (AQ9-AQ14)
+3. original_AQ_social_cognition = Zhu et al., (2022) AQ Social Cogntition (AQ27-AQ30)
+4. original_AQ_social_discourse = Zhu et al., (2022) AQ Social Discourse Convention (AQ1-AQ3)
+5. original_AQ_imagination = Zhu et al., (2022) AQ Imagination Ability (AQ18-AQ22)
+6. new_AQ_social_anhedonia = AQ Social Anhedonia (AQ36-AQ41; no items dropped)
+7. new_AQ_pattern = AQ Interest in Details/Patterns (AQ9-AQ14 & AQ17; AQ15&AQ16 dropped)
+8. new_AQ_social_cogition = AQ Social Cognition (AQ27-AQ34; AQ35 dropped)
+9. new_AQ_social_discourse = AQ Social Discourse Convention (AQ1-AQ._4 & AQ6-AQ8; AQ5 dropped)
+10. new_AQ_imagination = AQ Imagination Ability (AQ18-AQ22 & AQ25-AQ26; AQ23-AQ24 dropped)
+11. wss_magical_ideation_scores = Wisconsin Schizotypy Scales (WSS) Magical Ideation
+12. wss_perceptual_aberration_score = WSS Perceptual Abberation
+13. spq_idea_of_reference = Schizotypal Personality Questionnaire (SPQ) Ideas of Reference 
+14. spq_suspiciousness = SPQ Suspisciousness 
+15. spq_magical_thinking = SPQ Magical Thinking
+16. spq_unusual_perception = SPQ Unusal Perceptual Experiences
+17. wss_social_anhedonia_score = WSS Social Anhedonia
+18. wss_physical_anhedonia_score = WSS Physical Anhedonia
+19. spq_no_close_friends = SPQ No Close Friends
+20. spq_constricted_affect = SPQ Constricted Affect
+21. spq_social_anxiety = SPQ Social Anxiety
+22. MSS = Mutidimenstional Schizotypy Scale-Brief Disorganized Subscale
+23. spq_eccentric_behavior = SPQ Eccentric Behavior
+24. spq_odd_speech = SPQ Odd Speech
+25. visual_score = Sensory Sensitivity Scale (SeSS) Visual Sensitvity
+26. auditory_score = SeSS Auditory Sensitivity
+27. somatosensory_score = SeSS Somatosensory Sensitivity
+28. SeSS = SeSS Overall Sensitivity 
+29. ASI_score = Aberrant Salience Inventory Increased Significance Subscale 
+
 ```{r}
 
 complete_scores <- read.csv("complete scores.csv")
