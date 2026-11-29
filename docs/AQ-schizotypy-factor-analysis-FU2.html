@@ -12,7 +12,7 @@
 
 <meta name="date" content="2026-11-17" />
 
-<title>AQ schizotypy factor analysis FU2</title>
+<title>AQ Schizotypy Factor Analysis FU2</title>
 
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -34,6 +34,7 @@
 <link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
 <script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 
@@ -220,6 +221,9 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -374,15 +378,26 @@ div.tocify {
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
 
 
-<h1 class="title toc-ignore">AQ schizotypy factor analysis FU2</h1>
+
+<h1 class="title toc-ignore">AQ Schizotypy Factor Analysis FU2</h1>
 <h4 class="date">11/17/26</h4>
 
 </div>
 
 
-<p>AQ and Schizotypy Factor Analysis FU1</p>
+<div id="aq-and-schizotypy-factor-analysis-fu1" class="section level1"
+number="1">
+<h1><span class="header-section-number">1</span> AQ and Schizotypy
+Factor Analysis FU1</h1>
 <p>These are the actual factor analyses we are most interested in.</p>
 <pre class="r"><code>library(dplyr)
 library(psych)
@@ -390,16 +405,11 @@ library(paran)
 library(lavaan)
 library(knitr)</code></pre>
 <pre class="r"><code>data_FU2 = read.csv(&quot;complete scores winsorzied FU2.csv&quot;)</code></pre>
-<div id="correlations" class="section level3" number="1">
-<h3><span class="header-section-number">1</span> Correlations</h3>
-<pre class="r"><code>#aberrant_salience = data_chirica %&gt;% dplyr::select(wss_magical_ideation_scores, spq_unusual_perception, spq_magical_thinking, spq_suspiciousness, spq_idea_of_reference, spq_odd_speech, original_AQ_social_discourse, wss_perceptual_aberration_score, original_AQ_pattern, spq_eccentric_behavior) %&gt;% rowMeans(na.rm=T)
-
-#asociality = data_chirica %&gt;% dplyr::select(original_AQ_social_anhedonia, spq_no_close_friends, spq_social_anxiety, spq_constricted_affect, wss_social_anhedonia_score) %&gt;% rowMeans(na.rm=T)
-
-#non_divergent = data_chirica %&gt;% dplyr::select(original_AQ_imagination, wss_physical_anhedonia_score, original_AQ_social_anhedonia)%&gt;% rowMeans(na.rm=T)
-
-#cbind(aberrant_salience, asociality, non_divergent) %&gt;% corr.test()</code></pre>
-<p>including MSS Disorganized Schizotypy</p>
+<div id="exploratory-factor-analyses-and-principal-axis-factoring"
+class="section level2" number="1.1">
+<h2><span class="header-section-number">1.1</span> Exploratory Factor
+Analyses and Principal Axis Factoring</h2>
+<p>Including all schizotypy and AQ subscales</p>
 <pre class="r"><code>new_data_FU2 = data_FU2 %&gt;% dplyr::select(
   starts_with(&quot;new_AQ&quot;),
   starts_with(&quot;wss&quot;),
@@ -418,13 +428,16 @@ library(knitr)</code></pre>
 ## Component   Adjusted    Unadjusted    Estimated
 ##             Eigenvalue  Eigenvalue    Bias
 ## ──────────────────────────────────────────────────
-## 1           3.482908    3.873138      0.390230
-## 2           1.528617    1.813093      0.284475
-## 3           1.000419    1.204582      0.204163
+## 1           3.482915    3.873138      0.390223
+## 2           1.528471    1.813093      0.284621
+## 3           1.000618    1.204582      0.203964
 ## ──────────────────────────────────────────────────
 ## Criterion: retain adjusted eigenvalues &gt; 1.
 ## (3 components retained)</code></pre>
-<p><img src="AQ-schizotypy-factor-analysis-FU2_files/figure-html/unnamed-chunk-5-1.png" alt="" width="672" /></p>
+<p><img src="AQ-schizotypy-factor-analysis-FU2_files/figure-html/unnamed-chunk-4-1.png" alt="" width="672" />
+parallel analysis suggests we retain 3 factors!</p>
+<div id="factor-paf" class="section level3" number="1.1.1">
+<h3><span class="header-section-number">1.1.1</span> 3-Factor PAF</h3>
 <pre class="r"><code>new_data_mod_3F_PA_FU2 = fa(new_data_FU2, nfactors = 3, fm = &quot;pa&quot;)
 
 new_data_mod_3F_PA_FU2$PVAL</code></pre>
@@ -443,7 +456,7 @@ new_data_mod_3F_PA_FU2$PVAL</code></pre>
 <pre class="r"><code>new_data_mod_3F_PA_FU2$loadings</code></pre>
 <pre><code>## 
 ## Loadings:
-##                                     PA3    PA1    PA2   
+##                                     PA1    PA2    PA3   
 ## new_AQ_social_anhedonia_FU2         -0.224  0.524  0.231
 ## new_AQ_pattern_FU2                   0.465         0.121
 ## new_AQ_social_cogition_FU2          -0.120         0.693
@@ -457,7 +470,7 @@ new_data_mod_3F_PA_FU2$PVAL</code></pre>
 ## spq_eccentric_behavior_FU2           0.304  0.160  0.379
 ## MSS_scores_FU2                       0.326  0.158  0.414
 ## 
-##                  PA3   PA1   PA2
+##                  PA1   PA2   PA3
 ## SS loadings    1.826 1.766 1.428
 ## Proportion Var 0.152 0.147 0.119
 ## Cumulative Var 0.152 0.299 0.418</code></pre>
@@ -476,12 +489,15 @@ new_data_mod_3F_PA_FU2$PVAL</code></pre>
 ## RMSEA index =  0.077  and the 90 % confidence intervals are  0.056 0.1
 ## BIC =  -101.07
 ##  With factor correlations of 
-##      PA3  PA1 PA2
-## PA3 1.00 0.24 0.3
-## PA1 0.24 1.00 0.4
-## PA2 0.30 0.40 1.0</code></pre>
+##      PA1  PA2 PA3
+## PA1 1.00 0.24 0.3
+## PA2 0.24 1.00 0.4
+## PA3 0.30 0.40 1.0</code></pre>
 <pre class="r"><code>write.csv(new_data_mod_3F_PA_FU2$communality, &quot;New Model FU2 3 factor PA Communality.csv&quot;)
 write.csv(new_data_mod_3F_PA_FU2$loadings, &quot;New Model FU2 3 factor PA Loadings.csv&quot;)</code></pre>
+</div>
+<div id="factor-efa" class="section level3" number="1.1.2">
+<h3><span class="header-section-number">1.1.2</span> 3-Factor EFA</h3>
 <pre class="r"><code>new_data_mod_3F_EFA_FU2 = fa(new_data_FU2, nfactors = 3, fm = &quot;ml&quot;)
 
 new_data_mod_3F_EFA_FU2$PVAL</code></pre>
@@ -500,7 +516,7 @@ new_data_mod_3F_EFA_FU2$PVAL</code></pre>
 <pre class="r"><code>new_data_mod_3F_EFA_FU2$loadings</code></pre>
 <pre><code>## 
 ## Loadings:
-##                                     ML3    ML1    ML2   
+##                                     ML2    ML3    ML1   
 ## new_AQ_social_anhedonia_FU2          0.497  0.214 -0.219
 ## new_AQ_pattern_FU2                          0.143  0.440
 ## new_AQ_social_cogition_FU2                  0.661 -0.168
@@ -514,7 +530,7 @@ new_data_mod_3F_EFA_FU2$PVAL</code></pre>
 ## spq_eccentric_behavior_FU2           0.129  0.467  0.225
 ## MSS_scores_FU2                       0.140  0.474  0.264
 ## 
-##                  ML3   ML1   ML2
+##                  ML2   ML3   ML1
 ## SS loadings    1.753 1.584 1.679
 ## Proportion Var 0.146 0.132 0.140
 ## Cumulative Var 0.146 0.278 0.418</code></pre>
@@ -533,12 +549,15 @@ new_data_mod_3F_EFA_FU2$PVAL</code></pre>
 ## RMSEA index =  0.075  and the 90 % confidence intervals are  0.053 0.097
 ## BIC =  -103.82
 ##  With factor correlations of 
-##      ML3  ML1  ML2
-## ML3 1.00 0.42 0.21
-## ML1 0.42 1.00 0.35
-## ML2 0.21 0.35 1.00</code></pre>
+##      ML2  ML3  ML1
+## ML2 1.00 0.42 0.21
+## ML3 0.42 1.00 0.35
+## ML1 0.21 0.35 1.00</code></pre>
 <pre class="r"><code>write.csv(new_data_mod_3F_EFA_FU2$communality, &quot;New Model FU2 3 factor EFA Communality.csv&quot;)
 write.csv(new_data_mod_3F_EFA_FU2$loadings, &quot;New Model FU2 3 factor EFA Loadings.csv&quot;)</code></pre>
+</div>
+<div id="factor-paf-1" class="section level3" number="1.1.3">
+<h3><span class="header-section-number">1.1.3</span> 4-Factor PAF</h3>
 <pre class="r"><code>new_data_mod_4F_PA_FU2 = fa(new_data_FU2, nfactors = 4, fm = &quot;pa&quot;)
 
 new_data_mod_4F_PA_FU2$PVAL</code></pre>
@@ -557,7 +576,7 @@ new_data_mod_4F_PA_FU2$PVAL</code></pre>
 <pre class="r"><code>new_data_mod_4F_PA_FU2$loadings</code></pre>
 <pre><code>## 
 ## Loadings:
-##                                     PA3    PA4    PA2    PA1   
+##                                     PA2    PA4    PA1    PA3   
 ## new_AQ_social_anhedonia_FU2          0.485 -0.143         0.268
 ## new_AQ_pattern_FU2                          0.326  0.289 -0.114
 ## new_AQ_social_cogition_FU2                 -0.121  0.455  0.426
@@ -571,7 +590,7 @@ new_data_mod_4F_PA_FU2$PVAL</code></pre>
 ## spq_eccentric_behavior_FU2           0.201  0.130  0.504       
 ## MSS_scores_FU2                       0.174  0.217  0.436       
 ## 
-##                  PA3   PA4   PA2   PA1
+##                  PA2   PA4   PA1   PA3
 ## SS loadings    1.735 1.504 1.394 0.691
 ## Proportion Var 0.145 0.125 0.116 0.058
 ## Cumulative Var 0.145 0.270 0.386 0.444</code></pre>
@@ -590,13 +609,16 @@ new_data_mod_4F_PA_FU2$PVAL</code></pre>
 ## RMSEA index =  0.063  and the 90 % confidence intervals are  0.035 0.091
 ## BIC =  -84.42
 ##  With factor correlations of 
-##      PA3  PA4  PA2  PA1
-## PA3 1.00 0.21 0.34 0.29
+##      PA2  PA4  PA1  PA3
+## PA2 1.00 0.21 0.34 0.29
 ## PA4 0.21 1.00 0.41 0.01
-## PA2 0.34 0.41 1.00 0.25
-## PA1 0.29 0.01 0.25 1.00</code></pre>
+## PA1 0.34 0.41 1.00 0.25
+## PA3 0.29 0.01 0.25 1.00</code></pre>
 <pre class="r"><code>write.csv(new_data_mod_4F_PA_FU2$communality, &quot;New Model FU2 4 Factor PA Communality.csv&quot;)
 write.csv(new_data_mod_4F_PA_FU2$loadings, &quot;New Model FU2 4 Factor PA Loadings.csv&quot;)</code></pre>
+</div>
+<div id="factor-efa-1" class="section level3" number="1.1.4">
+<h3><span class="header-section-number">1.1.4</span> 4-Factor EFA</h3>
 <pre class="r"><code>new_data_mod_4F_EFA_FU2 = fa(new_data_FU2, nfactors = 4, fm = &quot;ml&quot;)
 new_data_mod_4F_EFA_FU2$PVAL</code></pre>
 <pre><code>## [1] 0.01179356</code></pre>
@@ -614,7 +636,7 @@ new_data_mod_4F_EFA_FU2$PVAL</code></pre>
 <pre class="r"><code>new_data_mod_4F_EFA_FU2$loadings</code></pre>
 <pre><code>## 
 ## Loadings:
-##                                     ML1    ML4    ML2    ML3   
+##                                     ML4    ML3    ML1    ML2   
 ## new_AQ_social_anhedonia_FU2          0.400        -0.146  0.413
 ## new_AQ_pattern_FU2                          0.365  0.244       
 ## new_AQ_social_cogition_FU2                         0.248  0.592
@@ -628,7 +650,7 @@ new_data_mod_4F_EFA_FU2$PVAL</code></pre>
 ## spq_eccentric_behavior_FU2           0.152  0.219  0.342  0.167
 ## MSS_scores_FU2                       0.146  0.314  0.248  0.252
 ## 
-##                  ML1   ML4   ML2   ML3
+##                  ML4   ML3   ML1   ML2
 ## SS loadings    1.651 1.610 1.092 0.990
 ## Proportion Var 0.138 0.134 0.091 0.082
 ## Cumulative Var 0.138 0.272 0.363 0.445</code></pre>
@@ -647,14 +669,23 @@ new_data_mod_4F_EFA_FU2$PVAL</code></pre>
 ## RMSEA index =  0.057  and the 90 % confidence intervals are  0.027 0.086
 ## BIC =  -88.27
 ##  With factor correlations of 
-##      ML1  ML4  ML2  ML3
-## ML1 1.00 0.22 0.24 0.40
-## ML4 0.22 1.00 0.44 0.14
-## ML2 0.24 0.44 1.00 0.36
-## ML3 0.40 0.14 0.36 1.00</code></pre>
+##      ML4  ML3  ML1  ML2
+## ML4 1.00 0.22 0.24 0.40
+## ML3 0.22 1.00 0.44 0.14
+## ML1 0.24 0.44 1.00 0.36
+## ML2 0.40 0.14 0.36 1.00</code></pre>
 <pre class="r"><code>write.csv(new_data_mod_4F_EFA_FU2$communality, &quot;New Model FU2 4 Factor EFA Communality.csv&quot;)
 write.csv(new_data_mod_4F_EFA_FU2$loadings, &quot;New Model FU2 4 Factor EFA Loadings.csv&quot;)</code></pre>
-<p>CFA for the three-factor model, based on EFA and PA</p>
+</div>
+</div>
+<div id="confirmatory-factor-analyses" class="section level2"
+number="1.2">
+<h2><span class="header-section-number">1.2</span> Confirmatory Factor
+Analyses</h2>
+<div id="cfa-for-the-three-factor-model-based-on-efa-and-pa"
+class="section level3" number="1.2.1">
+<h3><span class="header-section-number">1.2.1</span> CFA for the
+three-factor model, based on EFA and PA</h3>
 <pre class="r"><code>cfa_3F_FU2 = &quot;
 aberrant_salience =~ wss_magical_ideation_scores_FU2 + wss_perceptual_aberration_score_FU2 + new_AQ_pattern_FU2
 
@@ -806,8 +837,13 @@ summary(cfa_3f,fit.measures=T,standardized=TRUE)</code></pre>
 ##   Test statistic                               131.915
 ##   Degrees of freedom                                51
 ##   P-value (Chi-square)                           0.000</code></pre>
-<p>CFA for the four-factor model, based on PAC factor loadings (the EFA
-using ML had 6 cross-loadings)</p>
+</div>
+<div
+id="cfa-for-the-four-factor-model-based-on-pac-factor-loadings-the-efa-using-ml-had-6-cross-loadings"
+class="section level3" number="1.2.2">
+<h3><span class="header-section-number">1.2.2</span> CFA for the
+four-factor model, based on PAC factor loadings (the EFA using ML had 6
+cross-loadings)</h3>
 <pre class="r"><code>cfa_4F_PAC_FU2 = &quot;
 aberrant_salience =~ wss_magical_ideation_scores_FU2 + wss_perceptual_aberration_score_FU2 + new_AQ_pattern_FU2
 
@@ -978,11 +1014,32 @@ summary(cfa_4f_PAC_model_FU2,fit.measures=T,standardized=TRUE)</code></pre>
 ##   Test statistic                               123.682
 ##   Degrees of freedom                                48
 ##   P-value (Chi-square)                           0.000</code></pre>
-<p>correlations using SEM</p>
+</div>
+</div>
+<div id="structural-equation-modeling" class="section level2"
+number="1.3">
+<h2><span class="header-section-number">1.3</span> Structural Equation
+Modeling</h2>
+<p>Structural Equation Modeling (SEM) includes correlations of 3 common
+asd/sz factors with SeSS, ASI, REI FI, REI NfC, and BIF.</p>
+<p>SEM was determined by loadings, communnalities, and theoretical
+understanding of these constructs.</p>
+<p>Note the three factors and which asd/sz subscales load on to
+them:</p>
+<ol style="list-style-type: decimal">
+<li><p>“Aberrant Salience” factor is measured by WSS magical ideation,
+WSS perceptual aberration, and AQ interest in details/patterns.</p></li>
+<li><p>“Asociality” factor is measured by SPQ no close friends and
+constricted affect; WSS physical anhedonia; and AQ social
+anhedonia.</p></li>
+<li><p>“Non-Divergent Thinking” factor is measured by MSS disorganized
+schizotypy; SPQ eccentric behavior; and AQ social discourse convention,
+social cognition, and imagination ability.</p></li>
+</ol>
 <pre class="r"><code>sem_correlation_syntax_FU2 = &quot;
 aberrant_salience =~ wss_magical_ideation_scores_FU2 + wss_perceptual_aberration_score_FU2 + new_AQ_pattern_FU2
 
-asociality =~ new_AQ_social_anhedonia_FU2 + wss_physical_anhedonia_score_FU2+ spq_no_close_friends_FU2 +  spq_constricted_affect_FU2 
+asociality =~ new_AQ_social_anhedonia_FU2 + wss_physical_anhedonia_score_FU2 + spq_no_close_friends_FU2 +  spq_constricted_affect_FU2 
 
 non_divergent_thinking =~ new_AQ_social_cogition_FU2 + new_AQ_social_discourse_FU2 + new_AQ_imagination_FU2+ spq_eccentric_behavior_FU2 +  MSS_scores_FU2
 
@@ -1250,11 +1307,56 @@ summary(correlation_mod_FU2,fit.measures=T,standardized=TRUE)</code></pre>
 ##     aberrant_salnc    0.025    0.004    6.939    0.000    1.000    1.000
 ##     asociality        0.220    0.053    4.143    0.000    1.000    1.000
 ##     nn_dvrgnt_thnk    0.131    0.034    3.849    0.000    1.000    1.000</code></pre>
+</div>
+<div id="correlations" class="section level2" number="1.4">
+<h2><span class="header-section-number">1.4</span> Correlations</h2>
 <p>Finally, we look at the associations between all individual autism
 and schizotypy subscales and: (a) aberrant salience; (b) sensory
 sensitivity; (c) rational-experiential thinking style; and (d)
 processing style. AI was used to aid in the generation of correlation
 matrix.</p>
+<p>Key for the correlation matrix: Note that all “original” Autism
+Quotient (AQ) subscales only included items retained in the AQ factor
+structure from Zhu et al. (2022). All “new” AQ items refer subscales
+composed of items that were retained in Follow Up 2.</p>
+<ol style="list-style-type: decimal">
+<li>original_AQ_social_anhedonia_FU2 = Zhu et al., (2022) Autism
+Quotient Social (AQ) Anhedonia (AQ29-AQ34)</li>
+<li>original_AQ_pattern_FU2 = Zhu et al., (2022) AQ Interest in Details
+and Patterns (AQ8-AQ12)</li>
+<li>original_AQ_social_cognition_FU2 = Zhu et al., (2022) AQ Social
+Cognition (AQ21-AQ25)</li>
+<li>original_AQ_social_discourse_FU2 = Zhu et al., (2022) AQ Social
+Discourse Convention (AQ1-AQ3)</li>
+<li>original_AQ_imagination_FU2 = Zhu et al., (2022) AQ Imagination
+Ability (AQ14-AQ18)</li>
+<li>new_AQ_social_anhedonia_FU2 = AQ Social Anhedonia (AQ29-AQ34)</li>
+<li>new_AQ_pattern_FU2 = AQ Interest in Details/Patterns
+(AQ29-AQ34)</li>
+<li>new_AQ_social_cogition_FU2 = AQ Social Cognition</li>
+<li>new_AQ_social_discourse_FU2 = AQ Social Discourse Convention</li>
+<li>new_AQ_imagination_FU2 = AQ Imagination Ability</li>
+<li>wss_magical_ideation_scores_FU2 = Wisconsin Schizotypy Scales (WSS)
+Magical Ideation</li>
+<li>wss_perceptual_aberration_score_FU2 = WSS Perceptual Aberration</li>
+<li>wss_physical_anhedonia_score_FU2 = WSS Physical Anhedonia</li>
+<li>spq_no_close_friends_FU2 = Schizotypal Personality Questionnaire
+(SPQ) No Close Friends</li>
+<li>spq_constricted_affect_FU2 = SPQ Constricted Affect</li>
+<li>MSS_scores_FU2 = Multidimensional Schizotypy Scale-Brief
+Disorganized Subscale</li>
+<li>spq_eccentric_behavior_FU2 = SPQ Eccentric Behavior</li>
+<li>visual_score_FU2 = Sensory Sensitivity Scale (SeSS) Visual
+Sensitivity</li>
+<li>auditory_score_FU2 = SeSS Auditory Sensitivity</li>
+<li>SeSS_FU2 = SeSS Overall Sensory Sensitivity</li>
+<li>ASI_score_FU2 = Aberrant Salience Index Increased Significance
+Subscale</li>
+<li>REI_NFC_score_FU2 = Rational-Experiential Inventory (REI) Short Form
+Need for Cognition</li>
+<li>REI_FI_score_FU2 = REI Faith in Intuition</li>
+<li>BIF = Behavior Identification Form</li>
+</ol>
 <pre class="r"><code>complete_scores_FU2 &lt;- read.csv(&quot;complete scores FU2.csv&quot;)
 
 subscales_FU2 &lt;- complete_scores_FU2 %&gt;% dplyr::select(-ID, -X)
@@ -1990,6 +2092,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 </tbody>
 </table>
 </div>
+</div>
 
 
 
@@ -2026,6 +2129,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 <script>
 $(document).ready(function ()  {

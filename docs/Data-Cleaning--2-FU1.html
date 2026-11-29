@@ -34,6 +34,7 @@
 <link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
 <script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 
@@ -220,6 +221,9 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -374,6 +378,14 @@ div.tocify {
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
 
 
 <h1 class="title toc-ignore">Data Cleanup #2 FU1</h1>
@@ -382,9 +394,15 @@ div.tocify {
 </div>
 
 
+<div id="data-cleaning-2-for-fu1" class="section level1" number="1">
+<h1><span class="header-section-number">1</span> Data Cleaning #2 for
+FU1</h1>
 <p>Cleaning after AQ factor scores are computed</p>
 <pre class="r"><code>data = read.csv(&quot;survey content.csv&quot;)
 AQ_scores = read.csv(&quot;AQ imputed.csv&quot;)</code></pre>
+<div id="original-aq-scores" class="section level2" number="1.1">
+<h2><span class="header-section-number">1.1</span> Original AQ
+Scores</h2>
 <p>original AQ scores, again, these are referring to the items loading
 onto AQ factors found in Zhu et al., (2022)</p>
 <pre class="r"><code>original_AQ_social_discourse = AQ_scores %&gt;% dplyr::select(AQ._1:AQ._3) %&gt;% rowMeans(na.rm = T)
@@ -570,6 +588,9 @@ AQ_scores %&gt;% dplyr::select(AQ._1:AQ._3) %&gt;% psych::alpha()</code></pre>
 ## AQ._39 0.15 0.31 0.30 0.18 0.06    0
 ## AQ._40 0.17 0.40 0.26 0.15 0.03    0
 ## AQ._41 0.18 0.32 0.23 0.16 0.10    0</code></pre>
+</div>
+<div id="new-aq-scores" class="section level2" number="1.2">
+<h2><span class="header-section-number">1.2</span> New AQ Scores</h2>
 <p>New AQ scores; Iris dropped 6 items (AQ 5, 15, 16, 23, 24, and 35).
 These items were the only AQ items that were NOT administered in
 FU2!</p>
@@ -831,6 +852,9 @@ AQ_scores %&gt;% dplyr::select(AQ._1:AQ._4, AQ._6:AQ._8) %&gt;% psych::alpha()</
 ## AQ._26      0   0.07   0.00   0.04   0.00      0   0.00
 ## 
 ##  To see confidence intervals of the correlations, print with the short=FALSE option</code></pre>
+</div>
+<div id="mss-disorganized" class="section level2" number="1.3">
+<h2><span class="header-section-number">1.3</span> MSS Disorganized</h2>
 <p>Calculate MSS Disorganized Schizotypy Subscale scores</p>
 <pre class="r"><code>MSS_scores = data %&gt;% dplyr::select(starts_with(&quot;MSS&quot;)) %&gt;% rowMeans(na.rm = T)
 MSS = data.frame(ID = data$ID, MSS = MSS_scores)
@@ -892,6 +916,9 @@ data %&gt;% dplyr::select(starts_with(&quot;MSS&quot;)) %&gt;% psych::alpha()</c
 ## MSS._11  0.84 0.16 0.01
 ## MSS._12  0.73 0.27 0.00
 ## MSS._13  0.86 0.14 0.00</code></pre>
+</div>
+<div id="wss" class="section level2" number="1.4">
+<h2><span class="header-section-number">1.4</span> WSS</h2>
 <p>Calculate WSS subscale scores</p>
 <pre class="r"><code>data %&gt;% dplyr::select(starts_with(&quot;WSS&quot;)) %&gt;% psych::alpha()</code></pre>
 <pre><code>## 
@@ -1095,7 +1122,9 @@ data %&gt;% dplyr::select(starts_with(&quot;MSS&quot;)) %&gt;% psych::alpha()</c
 ## WSS_62  0.88 0.12 0.00
 ## WSS_63  0.71 0.29 0.01</code></pre>
 <pre class="r"><code>WSS_survey = data %&gt;% dplyr::select(starts_with(&quot;WSS&quot;))</code></pre>
-<p>magical ideation</p>
+<div id="magical-ideation" class="section level3" number="1.4.1">
+<h3><span class="header-section-number">1.4.1</span> Magical
+Ideation</h3>
 <pre class="r"><code>magical_ideation_scale =  WSS_survey %&gt;% dplyr::select(WSS_1:WSS_16)
 magical_ideation_scale$WSS_12 = !magical_ideation_scale$WSS_12
 wss_magical_ideation_scores = magical_ideation_scale %&gt;% rowMeans(na.rm=T)
@@ -1171,7 +1200,10 @@ magical_ideation_scale %&gt;% psych::alpha()</code></pre>
 ## WSS_14  0.84 0.16 0.00
 ## WSS_15  0.75 0.25 0.03
 ## WSS_16  0.85 0.15 0.01</code></pre>
-<p>perceptual aberration</p>
+</div>
+<div id="perceptual-aberration" class="section level3" number="1.4.2">
+<h3><span class="header-section-number">1.4.2</span> Perceptual
+Aberration</h3>
 <pre class="r"><code>WSS_survey %&gt;% dplyr::select(WSS_17:WSS_31) %&gt;% psych::alpha()</code></pre>
 <pre><code>## 
 ## Reliability analysis   
@@ -1239,7 +1271,10 @@ magical_ideation_scale %&gt;% psych::alpha()</code></pre>
 ## WSS_30  0.90 0.10 0.00
 ## WSS_31  0.84 0.16 0.00</code></pre>
 <pre class="r"><code>wss_perceptual_aberration_score = WSS_survey %&gt;% dplyr::select(WSS_17:WSS_31) %&gt;% rowMeans(na.rm=T)</code></pre>
-<p>social anhedonia</p>
+</div>
+<div id="social-anhedonia" class="section level3" number="1.4.3">
+<h3><span class="header-section-number">1.4.3</span> Social
+Anhedonia</h3>
 <pre class="r"><code>social_anhedonia_scale = WSS_survey %&gt;% dplyr::select(WSS_32:WSS_47)
 
 social_anhedonia_scale %&gt;% psych::alpha()</code></pre>
@@ -1309,7 +1344,10 @@ social_anhedonia_scale %&gt;% psych::alpha()</code></pre>
 ## WSS_46  0.93 0.07 0.00
 ## WSS_47  0.89 0.11 0.01</code></pre>
 <pre class="r"><code>wss_social_anhedonia_score = social_anhedonia_scale%&gt;% rowMeans(na.rm=T)</code></pre>
-<p>physical anhedonia</p>
+</div>
+<div id="physical-anhedonia" class="section level3" number="1.4.4">
+<h3><span class="header-section-number">1.4.4</span> Physical
+Anhedonia</h3>
 <pre class="r"><code>physical_anhedonia_scale = WSS_survey %&gt;% dplyr::select(WSS_48:WSS_63)
 
 physical_anhedonia_scale %&gt;% psych::alpha()</code></pre>
@@ -1380,8 +1418,10 @@ physical_anhedonia_scale %&gt;% psych::alpha()</code></pre>
 ## WSS_63  0.71 0.29 0.01</code></pre>
 <pre class="r"><code>wss_physical_anhedonia_score = physical_anhedonia_scale%&gt;% rowMeans(na.rm=T)</code></pre>
 <pre class="r"><code>WSS_scores = data.frame(ID = data$ID, wss_magical_ideation_scores, wss_perceptual_aberration_score, wss_social_anhedonia_score, wss_physical_anhedonia_score)</code></pre>
-<p>SPQ</p>
-<p>Ideas of reference</p>
+</div>
+</div>
+<div id="spq" class="section level2" number="1.5">
+<h2><span class="header-section-number">1.5</span> SPQ</h2>
 <pre class="r"><code>SPQ_scales = data %&gt;% dplyr::select(starts_with(&quot;SPQ&quot;))</code></pre>
 <pre class="r"><code>spq_idea_of_reference = SPQ_scales %&gt;% dplyr::select(SPQ_1:SPQ_3) %&gt;% rowMeans(na.rm=T)
 spq_suspiciousness = SPQ_scales %&gt;% dplyr::select(SPQ_4:SPQ_6) %&gt;% rowMeans(na.rm = T)
@@ -1691,7 +1731,10 @@ negative = df_schizotypy %&gt;% dplyr::select(wss_social_anhedonia_score, wss_ph
 disorganized = df_schizotypy %&gt;% dplyr::select(MSS, spq_eccentric_behavior, spq_odd_speech)
 
 schizotypy_df_organized = cbind(ID = data$ID, positive, negative, disorganized)</code></pre>
-<p>Sensory Sensitivity</p>
+</div>
+<div id="sensory-sensitivity" class="section level2" number="1.6">
+<h2><span class="header-section-number">1.6</span> Sensory
+Sensitivity</h2>
 <pre class="r"><code>SeSS = data %&gt;% dplyr::select(starts_with(&quot;SeSS&quot;))
 data %&gt;% dplyr::select(starts_with(&quot;SeSS&quot;)) %&gt;% psych::alpha()</code></pre>
 <pre><code>## 
@@ -1819,7 +1862,8 @@ data %&gt;% dplyr::select(starts_with(&quot;SeSS&quot;)) %&gt;% psych::alpha()</
 ## SeSS_35 0.23 0.28 0.23 0.16 0.10 0.00
 ## SeSS_36 0.14 0.19 0.30 0.23 0.14 0.02
 ## SeSS_37 0.36 0.23 0.15 0.15 0.10 0.03</code></pre>
-<p>visual</p>
+<div id="visual" class="section level3" number="1.6.1">
+<h3><span class="header-section-number">1.6.1</span> visual</h3>
 <pre class="r"><code>SeSS %&gt;% dplyr::select(SeSS_1:SeSS_10) %&gt;% psych::alpha()</code></pre>
 <pre><code>## 
 ## Reliability analysis   
@@ -1872,7 +1916,9 @@ data %&gt;% dplyr::select(starts_with(&quot;SeSS&quot;)) %&gt;% psych::alpha()</
 ## SeSS_9  0.39 0.34 0.19 0.05 0.03 0.00
 ## SeSS_10 0.04 0.07 0.21 0.37 0.31 0.00</code></pre>
 <pre class="r"><code>visual_score = SeSS %&gt;% dplyr::select(SeSS_1:SeSS_10) %&gt;% rowMeans(na.rm=T)</code></pre>
-<p>auditory</p>
+</div>
+<div id="auditory" class="section level3" number="1.6.2">
+<h3><span class="header-section-number">1.6.2</span> auditory</h3>
 <pre class="r"><code>SeSS %&gt;% dplyr::select(SeSS_11:SeSS_21) %&gt;% psych::alpha()</code></pre>
 <pre><code>## 
 ## Reliability analysis   
@@ -1925,7 +1971,9 @@ data %&gt;% dplyr::select(starts_with(&quot;SeSS&quot;)) %&gt;% psych::alpha()</
 ## SeSS_20 0.58 0.29 0.08 0.03 0.03 0.00
 ## SeSS_21 0.23 0.23 0.19 0.21 0.14 0.01</code></pre>
 <pre class="r"><code>auditory_score = SeSS %&gt;% dplyr::select(SeSS_11:SeSS_21) %&gt;% rowMeans(na.rm=T)</code></pre>
-<p>somatosensory</p>
+</div>
+<div id="somatosensory" class="section level3" number="1.6.3">
+<h3><span class="header-section-number">1.6.3</span> somatosensory</h3>
 <pre class="r"><code>SeSS %&gt;% dplyr::select(SeSS_22:SeSS_37) %&gt;% psych::alpha()</code></pre>
 <pre><code>## 
 ## Reliability analysis   
@@ -1995,7 +2043,10 @@ data %&gt;% dplyr::select(starts_with(&quot;SeSS&quot;)) %&gt;% psych::alpha()</
 <pre class="r"><code>somatosensory_score = SeSS %&gt;% dplyr::select(SeSS_22:SeSS_37) %&gt;% rowMeans(na.rm=T)</code></pre>
 <pre class="r"><code>SeSS_score = data.frame(ID = data$ID,visual_score,auditory_score, somatosensory_score)
 SeSS_score$SeSS = SeSS_score %&gt;% dplyr::select(-ID) %&gt;% rowMeans(na.rm=T)</code></pre>
-<p>ASI</p>
+</div>
+</div>
+<div id="asi" class="section level2" number="1.7">
+<h2><span class="header-section-number">1.7</span> ASI</h2>
 <pre class="r"><code>data %&gt;% dplyr::select(starts_with(&quot;ASI&quot;)) %&gt;% psych::alpha()</code></pre>
 <pre><code>## 
 ## Reliability analysis   
@@ -2085,6 +2136,9 @@ data %&gt;% dplyr::select(starts_with(&quot;ASI&quot;))  %&gt;% psych::alpha()</
 <pre class="r"><code>score_list = list(original_AQ_scores, new_AQ_scores, schizotypy_df_organized, SeSS_score,ASI_df)
 
 complete_scores = score_list %&gt;% purrr::reduce(full_join, by=&#39;ID&#39;)</code></pre>
+</div>
+<div id="winsorize" class="section level2" number="1.8">
+<h2><span class="header-section-number">1.8</span> Winsorize</h2>
 <p>Winsorize the scores to replace outliers</p>
 <pre class="r"><code>winsor = function(x){
   upper = mean(x, na.rm=T) + 3 * sd(x, na.rm=T)
@@ -2097,6 +2151,8 @@ complete_scores = score_list %&gt;% purrr::reduce(full_join, by=&#39;ID&#39;)</c
 complete_scores_winsorized = complete_scores %&gt;% mutate(across(original_AQ_social_anhedonia:ASI_score, winsor))</code></pre>
 <pre class="r"><code>write.csv(complete_scores, &quot;complete scores.csv&quot;)
 write.csv(complete_scores_winsorized, &quot;complete scores winsorzied.csv&quot;)</code></pre>
+</div>
+</div>
 
 
 
@@ -2133,6 +2189,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 <script>
 $(document).ready(function ()  {

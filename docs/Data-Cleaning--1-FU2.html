@@ -34,6 +34,7 @@
 <link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
 <script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 
@@ -220,6 +221,9 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -374,6 +378,14 @@ div.tocify {
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
 
 
 <h1 class="title toc-ignore">ASD &amp; Sz Data Cleanup FU2</h1>
@@ -382,7 +394,12 @@ div.tocify {
 </div>
 
 
-<p>Initial cleaning, modified from Iris’ code</p>
+<div id="data-cleaning-1-for-fu2" class="section level1" number="1">
+<h1><span class="header-section-number">1</span> Data Cleaning #1 for
+FU2</h1>
+<p>Initial cleaning, modified from Iris’ code. Here we are getting the
+raw data file from FU2 into a useable form. Not as vital to discuss, but
+here for your reference!</p>
 <pre class="r"><code>library(dplyr)
 getwd()</code></pre>
 <pre><code>## [1] &quot;C:/r_projects/Autism and Schizotypy/asdsz&quot;</code></pre>
@@ -403,9 +420,12 @@ data_FU2 = data_FU2[-1,]
 
 ##and unnecessary columns so that only ID and survey questions remain ##need to add demos to a separate df
 data_FU2 = data_FU2 %&gt;% dplyr::select(-(StartDate:parent_edu), -PROLIFIC_PID)</code></pre>
-<p>Attention Check Items. Only retain participants who passed 5
-attention check items and then remove the attention check columns so
-they are not counted in the data analysis.</p>
+<div id="attention-check-items." class="section level2" number="1.1">
+<h2><span class="header-section-number">1.1</span> Attention Check
+Items.</h2>
+<p>Only retain participants who passed 5 attention check items and then
+remove the attention check columns so they are not counted in the data
+analysis.</p>
 <pre class="r"><code>question_FU2 = data_FU2[1,] %&gt;% as.vector() %&gt;% unlist() %&gt;% unname()
 name_FU2 = colnames(data_FU2)
 quest_df_FU2 = data.frame(question_FU2, name_FU2)
@@ -506,7 +526,9 @@ df_boolean_FU2 = data_attention_checked_FU2 %&gt;% dplyr::select(contains(c(&quo
 df_numeric_FU2 = data_attention_checked_FU2 %&gt;% dplyr::select(contains(c(&quot;SeSS&quot;, &quot;SPQ&quot;, &quot;AQ&quot;, &quot;Q&quot;, &quot;REI&quot;))) %&gt;% dplyr::mutate_all(as.integer)
 
 df_content_FU2 = cbind(ID = data_attention_checked_FU2$ID, df_boolean_FU2, df_numeric_FU2)</code></pre>
-<p>Reverse score items</p>
+</div>
+<div id="reverse-score" class="section level2" number="1.2">
+<h2><span class="header-section-number">1.2</span> Reverse Score</h2>
 <pre class="r"><code>##checked using df_FU2 
 df_content_FU2$AQ._14 = 6 - df_content_FU2$AQ._14
 df_content_FU2$AQ._16 = 6 - df_content_FU2$AQ._16
@@ -542,6 +564,8 @@ df_content_FU2$REI._1 = 6 - df_content_FU2$REI._1
 df_content_FU2$REI._2 = 6 - df_content_FU2$REI._2
 df_content_FU2$REI._6 = 6 - df_content_FU2$REI._6</code></pre>
 <pre class="r"><code>write.csv(df_content_FU2, &quot;survey content FU2.csv&quot;)</code></pre>
+</div>
+</div>
 
 
 
@@ -578,6 +602,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 <script>
 $(document).ready(function ()  {

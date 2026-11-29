@@ -33,6 +33,7 @@
 <link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
 <script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 
@@ -219,6 +220,9 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -373,6 +377,14 @@ div.tocify {
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
 
 
 <h1 class="title toc-ignore">AQ Factor Analysis FU1</h1>
@@ -381,7 +393,9 @@ div.tocify {
 </div>
 
 
-<p>Autism Quotient factors</p>
+<div id="autism-quotient-factors-fu1" class="section level1" number="1">
+<h1><span class="header-section-number">1</span> Autism Quotient factors
+FU1</h1>
 <p>Now that our data are useable, we need to look at the factor
 structure of the Autism Quotient (AQ) and to select the autism items to
 be retained for the remaining analyses.</p>
@@ -457,10 +471,17 @@ AQ_imputed = data.frame(ID = survey_original$ID, AQ_imputed)
 write.csv(AQ_imputed, &quot;AQ imputed.csv&quot;)</code></pre>
 <p>Pull AQ items only, which has 39 questions total.</p>
 <pre class="r"><code>survey = read.csv(&quot;AQ imputed.csv&quot;) %&gt;% dplyr::select(-X, -ID)</code></pre>
+<div id="internal-consistency" class="section level2" number="1.1">
+<h2><span class="header-section-number">1.1</span> Internal
+Consistency</h2>
 <p>The first step is to look at the internal consistency and performance
 of the AQ factors. Note that I am not entirely confident as to why
 certain items were excluded when examining these factors beyond
 replication from Zhu et al., (2022).</p>
+<div id="social-discourse-convention" class="section level3"
+number="1.1.1">
+<h3><span class="header-section-number">1.1.1</span> Social Discourse
+Convention</h3>
 <p>Social Discourse Convention Items, to look at internal consistency of
 1) the original Social Discourse convention items from Zhu et
 al. (2022); 2) all Social Discourse Convention items, including items
@@ -606,6 +627,11 @@ survey %&gt;% dplyr::select(AQ._1:AQ._8, -AQ._5) %&gt;% psych::alpha()</code></p
 ## AQ._6 0.07 0.31 0.19 0.28 0.15    0
 ## AQ._7 0.15 0.50 0.17 0.14 0.04    0
 ## AQ._8 0.20 0.54 0.15 0.08 0.03    0</code></pre>
+</div>
+<div id="interest-in-detailspatterns" class="section level3"
+number="1.1.2">
+<h3><span class="header-section-number">1.1.2</span> Interest in
+Details/Patterns</h3>
 <p>Interest in Details/Pattern Items, to look at internal consistency of
 1) the original Interest in Details/Pattern items from Zhu et al.,
 (2022); 2) all Interest in Details/Pattern items, including items from
@@ -755,6 +781,7 @@ survey %&gt;% dplyr::select(AQ._9:AQ._14, AQ._17) %&gt;% psych::alpha()</code></
 ## AQ._13 0.15 0.35 0.16 0.24 0.09    0
 ## AQ._14 0.13 0.38 0.21 0.20 0.08    0
 ## AQ._17 0.16 0.43 0.21 0.15 0.06    0</code></pre>
+<p>###Imagination Ability</p>
 <p>Imagination Ability Items, to look at internal consistency of 1) the
 original Imagination Ability items from Zhu et al., (2022); 2) all
 Imagination Ability items, including two new items created for this
@@ -937,6 +964,10 @@ survey %&gt;% dplyr::select(AQ._18:AQ._26, -AQ._23,-AQ._24) %&gt;% psych::alpha(
 ## AQ._22 0.27 0.47 0.14 0.09 0.02    0
 ## AQ._25 0.34 0.49 0.12 0.04 0.01    0
 ## AQ._26 0.18 0.43 0.16 0.18 0.05    0</code></pre>
+</div>
+<div id="social-cognition" class="section level3" number="1.1.3">
+<h3><span class="header-section-number">1.1.3</span> Social
+Cognition</h3>
 <p>Social Cognition Items, to look at internal consistency of 1) the
 original Social Cognition items from Zhu et al., (2022); 2) all Social
 Cognition items, including including item from IASQ; and 3) all Social
@@ -1132,6 +1163,10 @@ survey %&gt;% dplyr::select(AQ._27:AQ._34) %&gt;% corr.test()</code></pre>
 ## AQ._31 0.23 0.48 0.18 0.09 0.01    0
 ## AQ._32 0.26 0.51 0.17 0.05 0.00    0
 ## AQ._34 0.19 0.55 0.14 0.09 0.03    0</code></pre>
+</div>
+<div id="social-anhedonia" class="section level3" number="1.1.4">
+<h3><span class="header-section-number">1.1.4</span> Social
+Anhedonia</h3>
 <p>Social Anhedonia Items; note that all items were retained in the
 present study.</p>
 <pre class="r"><code>##Zhu (2022) Social Anhedonia Items; all items retained for the present study too
@@ -1174,13 +1209,20 @@ survey %&gt;% dplyr::select(AQ._36:AQ._41) %&gt;% psych::alpha()</code></pre>
 ## AQ._39 0.15 0.31 0.30 0.18 0.06    0
 ## AQ._40 0.17 0.40 0.26 0.15 0.03    0
 ## AQ._41 0.18 0.32 0.23 0.16 0.10    0</code></pre>
-<p>Original AQ measures</p>
+</div>
+</div>
+<div id="original-aq-measures" class="section level2" number="1.2">
+<h2><span class="header-section-number">1.2</span> Original AQ
+measures</h2>
 <p>Original AQ measures are referring to the items from Zhu et al.,
 (2022) (excluding AQ items loading onto desire for
 predictability/routine, which were not included in the present
 study).</p>
 <pre class="r"><code>AQ_original = survey %&gt;% dplyr::select(AQ._1:AQ._3, AQ._9:AQ._14, AQ._18:AQ._22, AQ._27:AQ._30, AQ._36:AQ._41)
 #AQ_original = survey %&gt;% dplyr::select(AQ._1:AQ._3, AQ._9:AQ._14, AQ._18:AQ._22, AQ._27:AQ._30, AQ._36:AQ._41) %&gt;% dplyr::select(-AQ._20, -AQ._21, -AQ._29) ## not sure why this version of AQ_original excludes items 20, 21 and 29? They were retained in Zhu et al (2022) and in FU2</code></pre>
+<div id="parallel-analysis" class="section level3" number="1.2.1">
+<h3><span class="header-section-number">1.2.1</span> Parallel
+Analysis</h3>
 <p>Determine number of factors using Parallel Analysis</p>
 <pre class="r"><code>paran(AQ_original, cfa=FALSE, graph=TRUE,
       color=TRUE, col=c(&quot;black&quot;, &quot;red&quot;, &quot;blue&quot;))</code></pre>
@@ -1206,6 +1248,9 @@ study).</p>
 <p><img src="AQ-Factors-FU1_files/figure-html/unnamed-chunk-10-1.png" alt="" width="672" /></p>
 <p>Results suggest that five factors emerge from the Original AQ (from
 Zhu et al).</p>
+</div>
+<div id="factor-paf" class="section level3" number="1.2.2">
+<h3><span class="header-section-number">1.2.2</span> 5-Factor PAF</h3>
 <p>Now we run Principal Axis Factoring using five factors and extract
 the factor loadings and communalities. We can also look at the p-value,
 degrees of freedom, Chi-square, TLI, CFI, and RMSEA to examine fit.</p>
@@ -1227,6 +1272,9 @@ mod_original_PAF$PVAL</code></pre>
 <pre class="r"><code>mod_original_PAF$RMSEA</code></pre>
 <pre><code>##      RMSEA      lower      upper confidence 
 ## 0.04686087 0.03874114 0.05511807 0.90000000</code></pre>
+</div>
+<div id="factor-efa" class="section level3" number="1.2.3">
+<h3><span class="header-section-number">1.2.3</span> 5-Factor EFA</h3>
 <p>AQ Exploratory Factor Analysis with five factors and maximum
 likelihood factor analysis.</p>
 <pre class="r"><code>AQ_EFA_mod_original = fa(AQ_original, nfactors = 5, fm = &quot;ml&quot;)
@@ -1246,6 +1294,9 @@ AQ_EFA_mod_original$PVAL</code></pre>
 <pre><code>## [1] 0.8764434</code></pre>
 <pre class="r"><code>1 - (1 - AQ_EFA_mod_original$TLI)* AQ_EFA_mod_original$dof / AQ_EFA_mod_original$null.dof</code></pre>
 <pre><code>## [1] 0.9277218</code></pre>
+</div>
+<div id="cfa" class="section level3" number="1.2.4">
+<h3><span class="header-section-number">1.2.4</span> CFA</h3>
 <p>Confirmatory factor analysis with with Original AQ items only.</p>
 <pre class="r"><code>CFA_AQ_original_spec = &quot;
 social_anhedonia =~ AQ._36+AQ._37+AQ._38+AQ._39+AQ._40+AQ._41 
@@ -1410,9 +1461,15 @@ summary(cfa_mod_original, standardized=TRUE, fit.measures=TRUE)</code></pre>
 ##     discors_cnvntn    0.466    0.098    4.780    0.000    1.000    1.000
 ##     imagination       0.673    0.091    7.410    0.000    1.000    1.000</code></pre>
 <pre class="r"><code>write.csv(round(inspect(cfa_mod_original,what=&quot;std&quot;)$lambda,2), &quot;aq original cfa.csv&quot;)</code></pre>
-<p>New AQ Measures</p>
+</div>
+</div>
+<div id="new-aq-measures" class="section level2" number="1.3">
+<h2><span class="header-section-number">1.3</span> New AQ Measures</h2>
 <p>These analyses include all 39 AQ items that were administered in
 FU1</p>
+<div id="parallel-analysis-1" class="section level3" number="1.3.1">
+<h3><span class="header-section-number">1.3.1</span> Parallel
+Analysis</h3>
 <pre class="r"><code>paran(survey, cfa=FALSE, graph=TRUE,
       color=TRUE, col=c(&quot;black&quot;, &quot;red&quot;, &quot;blue&quot;))</code></pre>
 <pre><code>## Using eigendecomposition of correlation matrix.</code></pre>
@@ -1436,6 +1493,9 @@ FU1</p>
 ## (5 components retained)</code></pre>
 <p><img src="AQ-Factors-FU1_files/figure-html/unnamed-chunk-14-1.png" alt="" width="672" /></p>
 <p>Above results also indicate that there are 5 AQ factors</p>
+</div>
+<div id="factor-paf-1" class="section level3" number="1.3.2">
+<h3><span class="header-section-number">1.3.2</span> 5-Factor PAF</h3>
 <p>Now we run Principal Axis Factoring using five factors and extract
 the factor loadings and communalities, which are saved as csv files. We
 can also look at the p-value, degrees of freedom, Chi-square, TLI, CFI,
@@ -1533,6 +1593,9 @@ mod_new_PAF$TLI</code></pre>
 ## Correlation of (regression) scores with factors   0.88 0.85 0.81 0.84 0.81
 ## Multiple R square of scores with factors          0.78 0.73 0.66 0.71 0.66
 ## Minimum correlation of possible factor scores     0.56 0.46 0.32 0.42 0.32</code></pre>
+</div>
+<div id="factor-efa-1" class="section level3" number="1.3.3">
+<h3><span class="header-section-number">1.3.3</span> 5-Factor EFA</h3>
 <p>AQ Exploratory Factor Analysis with five factors and maximum
 likelihood factor analysis.</p>
 <pre class="r"><code>AQ_EFA_mod_new = fa(survey, nfactors = 5, fm = &quot;ml&quot;)
@@ -1644,6 +1707,9 @@ write.csv(AQ_scores, &quot;AQ scores.csv&quot;)
 
 #These are the items that were dropped: 
 #AQ_imputed = survey %&gt;%  dplyr::select(-AQ._20, -AQ._21, -AQ._29, -X, -AQ._9, -AQ._12, -AQ._15, -AQ._19, -AQ._23, -AQ._24, -AQ._35, -AQ._7, -AQ._16)</code></pre>
+</div>
+<div id="cfa-1" class="section level3" number="1.3.4">
+<h3><span class="header-section-number">1.3.4</span> CFA</h3>
 <p>Finally, the CFA for the new AQ, which includes all 39 AQ items
 administered in FU1.</p>
 <pre class="r"><code>CFA_AQ_new_spec = &quot;
@@ -1841,6 +1907,9 @@ summary(cfa_mod_new, standardized=TRUE, fit.measures=TRUE)</code></pre>
 ##     discors_cnvntn    0.437    0.077    5.685    0.000    1.000    1.000
 ##     imagination       0.565    0.071    7.917    0.000    1.000    1.000</code></pre>
 <pre class="r"><code>write.csv(round(inspect(cfa_mod_new,what=&quot;std&quot;)$lambda,2), &quot;aq new cfa.csv&quot;)</code></pre>
+</div>
+</div>
+</div>
 
 
 
@@ -1877,6 +1946,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 <script>
 $(document).ready(function ()  {
