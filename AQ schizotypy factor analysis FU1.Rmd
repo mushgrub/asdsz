@@ -1,10 +1,13 @@
 ---
 title: "AQ schizotypy factor analysis"
-output: html_document
+output: 
+  html_document:
+    code_folding: hide
+    number_sections: true
 date: "2024-02-01"
 ---
 
-AQ and Schizotypy Factor Analysis FU1
+# AQ and Schizotypy Factor Analysis FU1
 
 These are the actual factor analyses we are most interested in. 
 ```{r}
@@ -20,7 +23,7 @@ data = read.csv("complete scores winsorzied.csv")
 
 ```
 
-Replicating analyses from Chirica
+## Replicating analyses from Chirica et al., (2024)
 
 ```{r}
 data_chirica = data %>% dplyr::select(
@@ -28,7 +31,7 @@ data_chirica = data %>% dplyr::select(
 )
 ```
 
-
+### Exploratory Factor Analyses and Principal Axis Factoring
 
 ```{r}
 paran(data_chirica, cfa=FALSE, graph=TRUE,
@@ -36,7 +39,9 @@ paran(data_chirica, cfa=FALSE, graph=TRUE,
 
 ```
 
-Above suggests four factors, but we will run three factors with the original model using maximum likelihood.
+Parallel analysis above suggests four factors, but we will run three factors with the original model using maximum likelihood.
+
+#### 3-Factor EFA
 
 ```{r}
 mod_original = fa(data_chirica, nfactors = 3,fm = "ml")
@@ -54,7 +59,7 @@ mod_original$TLI
 ```
 
 
-Correlations for Chirica replication 
+#### Correlations for Chirica replication 
 
 ```{r}
 
@@ -69,20 +74,23 @@ cbind(aberrant_salience, asociality, non_divergent) %>% corr.test()
 
 
 
-New FU1 data, but excluding disorganized schizotypy scores
+## New FU1 data EXCLUDING disorganized schizotypy 
+
 
 ```{r}
 data_excluding_disorganized = data %>% dplyr::select(starts_with("new_AQ"), starts_with("spq"), starts_with("wss"))
 ```
 
+### Exploratory Factor Analyses and Principal Axis Factoring
 
 ```{r}
 paran(data_excluding_disorganized, cfa=FALSE, graph=TRUE,
       color=TRUE, col=c("black", "red", "blue"))
 ```
 
-Suggests 4 factors, but we will use 3 using Principal Access Factoring
+Parallel analysis suggests 4 factors, but we will use 3 using Principal Access Factoring
 
+#### 3-Factor PAF
 ```{r}
 
 data_excluding_disorganized_mod = fa(data_excluding_disorganized, nfactors = 3, fm = "pa")
@@ -100,7 +108,7 @@ data_excluding_disorganized_mod$TLI
 write.csv(data_excluding_disorganized_mod$communality, "Excluding Disorganized Communality 3F PAF FU1.csv")
 ```
 
-3 factors EFA
+#### 3-Factor EFA
 
 ```{r}
 
@@ -119,7 +127,9 @@ data_excluding_disorganized_mod$TLI
 write.csv(data_excluding_disorganized_mod$communality, "Excluding Disorganized Communality 3F EFA FU1.csv")
 ```
 
-Now looking at 4 factors as the Parallel Analysis suggested 
+#### 4-Factor PAF
+
+Running the 4-factor PAF based on parallel analysis
 
 ```{r}
 data_excluding_disorganized_mod = fa(data_excluding_disorganized, nfactors = 4, fm = "pa")
@@ -138,8 +148,7 @@ write.csv(data_excluding_disorganized_mod$communality, "Excluding Disorganized C
 ```
 
 
-Adding MSS Disorganized Schizotypy
-
+## New FU1 data INCLUDING disorganized schizotypy 
 
 ```{r}
 new_data = data %>% dplyr::select(
@@ -149,12 +158,16 @@ new_data = data %>% dplyr::select(
   MSS)
 ```
 
+### Exploratory Factor Analyses and Principal Axis Factoring
+
 ```{r}
 paran(new_data, cfa=FALSE, graph=TRUE,
       color=TRUE, col=c("black", "red", "blue"))
 ```
 
-Suggests four factors, but we will start with running 3 factors 
+Parallel analysis suggests four factors, but we will start with running 3 factors 
+
+#### 3-Factor PAF
 ```{r}
 new_data_mod = fa(new_data, nfactors = 3, fm = "pa")
 
@@ -167,9 +180,11 @@ new_data_mod$chi
 new_data_mod$TLI
 1 - (1 - new_data_mod$TLI)* new_data_mod$dof / new_data_mod$null.dof
 
-
+write.csv(new_data_mod$loadings, "New Loadings 3F PAF FU1.csv")
 write.csv(new_data_mod$communality, "New Communality 3F PAF FU1.csv")
 ```
+
+#### 3-Factor EFA
 
 ```{r}
 new_data_mod = fa(new_data, nfactors = 3, fm = "ml")
@@ -183,9 +198,11 @@ new_data_mod$chi
 new_data_mod$TLI
 1 - (1 - new_data_mod$TLI)* new_data_mod$dof / new_data_mod$null.dof
 
-
+write.csv(new_data_mod$loadings, "New Loadings 3F EFA FU1.csv")
 write.csv(new_data_mod$communality, "New Communality 3F EFA FU1.csv")
 ```
+
+#### 4-Factor PAF
 
 ```{r}
 new_data_mod = fa(new_data, nfactors = 4, fm = "pa")
@@ -199,16 +216,20 @@ new_data_mod$chi
 new_data_mod$TLI
 1 - (1 - new_data_mod$TLI)* new_data_mod$dof / new_data_mod$null.dof
 
-
+write.csv(new_data_mod$loadings, "New Loadings 4F PAF FU1.csv")
 write.csv(new_data_mod$communality, "New Communality 4F PAF FU1.csv")
 ```
 
-Original Chirica CFA
+## Confirmatory Factor Analyses 
+
+### Original Chirica CFA
 
 ```{r}
 cfa_original = "
 aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + spq_odd_speech + original_AQ_social_discourse + wss_perceptual_aberration_score + original_AQ_pattern + spq_eccentric_behavior
+
 Asociality =~ original_AQ_social_anhedonia + spq_no_close_friends + spq_social_anxiety + spq_constricted_affect + wss_social_anhedonia_score
+
 non_divergent_thinking =~ original_AQ_imagination + wss_physical_anhedonia_score + original_AQ_social_cognition
 "
 
@@ -218,13 +239,15 @@ summary(mod_replication,fit.measures=T,standardized=TRUE)
 mod_replication
 ```
 
-CFA Excluding MSS Disorganized 
+### CFA EXCLUDING MSS Disorganized 
 
 ```{r}
 
 cfa_excluding_mss = "
 aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + spq_odd_speech + new_AQ_social_discourse + wss_perceptual_aberration_score + new_AQ_pattern + spq_eccentric_behavior
+
 Asociality =~ new_AQ_social_anhedonia + spq_no_close_friends + spq_social_anxiety + spq_constricted_affect + wss_social_anhedonia_score
+
 non_divergent_thinking =~ new_AQ_imagination + wss_physical_anhedonia_score + new_AQ_social_cogition
 "
 
@@ -233,8 +256,21 @@ summary(mod_excluding_MSS,fit.measures=T,standardized=TRUE)
 ```
 
 
+### Structural Equation Modeling 
 
-Correlations with SeSS and ASI
+Iris left behind minimal notes for the two SEM models below and did not generate CFA models (which I assume would have been completed first?) that coincide with either of the SEM models. However, I can assume that the asd/sz factor structures and which subscales load on to these factors were derived based on loadings, communalities, and theoretical understanding of these constructs. Something to discuss! 
+
+#### New FU1 SEM
+
+Structural Equation Modeling includes correlations of 3 common asd/sz factors with SeSS and ASI. 
+
+Note the three factors and which asd/sz subscales load on to them:
+
+1. "Aberrant Salience - Positive" factor is measured by WSS magical ideation and perceptual aberration; SPQ unusual perception, magical thinking, suspiciousness, and ideas of reference; and AQ interest in details/patterns.
+
+2. "Asociality" factor is measured by SPQ no close friends and constricted affect; WSS social anhedonia and physical anhedonia; and AQ social anhedonia, imagination ability, and social cognition.
+
+3. "Aberrant Salience - Disorganized" factor is measured by MSS disorganized schizotypy; SPQ eccentric behavior, odd speech, and social anxiety' and AQ social discourse convention. 
 
 ```{r}
 
@@ -245,8 +281,9 @@ asociality =~ new_AQ_social_anhedonia + spq_no_close_friends+ spq_constricted_af
 
 aberrant_salience_disorganized =~  new_AQ_social_discourse  +  spq_eccentric_behavior + spq_odd_speech + MSS + spq_social_anxiety
 
-aberrant_salience_positive~~asociality
-aberrant_salience_positive ~~aberrant_salience_disorganized
+aberrant_salience_positive ~~ asociality
+aberrant_salience_positive ~~ aberrant_salience_disorganized
+asociality ~~ aberrant_salience_disorganized
 
 SeSS ~~ aberrant_salience_positive
 SeSS ~~ asociality
@@ -264,19 +301,30 @@ summary(correlation_mod,fit.measures=T,standardized=TRUE)
 
 ```
 
-correlation replication
+#### SEM Correlation Replication (?)
+
+Structural Equation Modeling includes correlations of 3 common asd/sz factors with SeSS and ASI. 
+
+Note the three factors and which asd/sz subscales load on to them:
+
+1. "Aberrant Salience - Positive" factor is measured by WSS magical ideation and perceptual aberration; SPQ unusual perception, magical thinking, suspiciousness, ideas of reference, eccentric behavior, and odd speech subcales; and AQ interest in details/patterns and social discourse convention.
+
+2. "Asociality" factor is measured by SPQ no close friends, social anxiety, and constricted affect; WSS social anhedonia; and AQ social anhedonia.
+
+3. "Disorganized" factor is measured by MSS disorganized schizotypy; WSS physical anhedonia; and AQ social cognition and imagination ability. 
 
 ```{r}
 
 correlation_syntax = "
-aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + wss_perceptual_aberration_score +  new_AQ_pattern+  spq_eccentric_behavior + spq_odd_speech + new_AQ_social_discourse
+aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + wss_perceptual_aberration_score +  new_AQ_pattern +  spq_eccentric_behavior + spq_odd_speech + new_AQ_social_discourse
 
-asociality =~ new_AQ_social_anhedonia + spq_no_close_friends+ spq_social_anxiety+spq_constricted_affect+wss_social_anhedonia_score
+asociality =~ new_AQ_social_anhedonia + spq_no_close_friends + spq_social_anxiety + spq_constricted_affect + wss_social_anhedonia_score
 
 disorganized =~ new_AQ_imagination + new_AQ_social_cogition + wss_physical_anhedonia_score + MSS
 
-aberrant_salience~~asociality
-aberrant_salience ~~disorganized
+aberrant_salience ~~ asociality
+aberrant_salience ~~ disorganized
+asociality ~~ disorganized
 
 SeSS ~~ aberrant_salience
 SeSS ~~ asociality
@@ -295,11 +343,12 @@ summary(correlation_mod,fit.measures=T,standardized=TRUE)
 ```
 
 
+## Correlations
 
 Finally, we look at the associations between all individual autism and schizotypy subscales with aberrant salience and sensory sensitivity.
 
-##Key for the correlation matrix:
-### Note that all "original" Autism Quotient (AQ) subscales only included items retained in the AQ factor structure from Zhu et al. (2022). All "new" AQ items refer subscales composed of items that were retained in Follow Up 2.
+Key for the correlation matrix:
+Note that all "original" Autism Quotient (AQ) subscales only included items retained in the AQ factor structure from Zhu et al. (2022). All "new" AQ items refer subscales composed of items that were retained in Follow Up 2.
 
 1. original_AQ_social_anhedonia = Zhu et al., (2022) Autism Quotient Social (AQ) Anhedonia (AQ36-AQ41)
 2. original_AQ_pattern = Zhu et al., (2022) AQ Interest in Details and Patterns (AQ9-AQ14)

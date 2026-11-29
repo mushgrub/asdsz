@@ -1,12 +1,15 @@
 ---
 title: "ASD & Sz Data Cleanup FU1"
-output: html_document
+output: 
+  html_document:
+    code_folding: hide
+    number_sections: true
 date: "10/30/26"
 ---
 
-Data Cleaning #1 for FU1
+# Data Cleaning #1 for FU1
 
-Here we are getting the raw data file from FU1 into a useable form. 
+Here we are getting the raw data file from FU1 into a useable form. Not as vital to discuss, but here for your reference!
 
 ```{r}
 library(dplyr)
@@ -23,6 +26,8 @@ data = data_original %>% filter(id != "")
 data = data[-c(1,2),]
 data = data %>% dplyr::select(-LocationLatitude, -LocationLongitude, -DistributionChannel, -(RecordedDate:UserLanguage), -IPAddress)
 ```
+
+## Attention Check Items
 
 Attention Check items; this only includes folks who passed the attention check items. Then, it removes the attention check questions from the data. 
 
@@ -62,6 +67,8 @@ data_attention_checked = data_attention_checked %>% dplyr::filter(empty_prop < 0
 data_attention_checked = data_attention_checked %>% dplyr::select(-empty_prop)
 ```
 
+## Change Responses
+
 Here we are changing responses to true/false (logical) or numeric (for Likert-style responses).
 
 ```{r}
@@ -87,6 +94,8 @@ df_numeric = data_attention_checked %>% dplyr::select(contains(c("SeSS", "SPQ", 
 
 df_content = cbind(ID = data_attention_checked$ID, df_boolean, df_numeric)
 ```
+
+## Reverse Score
 
 Reverse score the necessary items.
 
@@ -130,6 +139,7 @@ df_content$WSS_63 = !df_content$WSS_63
 ```
 
 And save the cleaned data as a cvs!
+
 ```{r}
 write.csv(df_content, "survey content.csv")
 ```

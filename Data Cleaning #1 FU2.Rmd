@@ -1,10 +1,15 @@
 ---
 title: "ASD & Sz Data Cleanup FU2"
-output: html_document
+output: 
+  html_document:
+    code_folding: hide
+    number_sections: true
 date: 10/30/26
 ---
 
-Initial cleaning, modified from Iris' code
+# Data Cleaning #1 for FU2 
+
+Initial cleaning, modified from Iris' code. Here we are getting the raw data file from FU2 into a useable form. Not as vital to discuss, but here for your reference!
 
 ```{r}
 library(dplyr)
@@ -37,7 +42,9 @@ data_FU2 = data_FU2[-1,]
 data_FU2 = data_FU2 %>% dplyr::select(-(StartDate:parent_edu), -PROLIFIC_PID)
 ```
 
-Attention Check Items. Only retain participants who passed 5 attention check items and then remove the attention check columns so they are not counted in the data analysis.
+## Attention Check Items. 
+
+Only retain participants who passed 5 attention check items and then remove the attention check columns so they are not counted in the data analysis.
 
 ```{r}
 question_FU2 = data_FU2[1,] %>% as.vector() %>% unlist() %>% unname()
@@ -69,6 +76,7 @@ data_attention_checked_FU2 = data_attention_checked_FU2 %>% filter(empty_prop_FU
 data_attention_checked_FU2 = data_attention_checked_FU2 %>% dplyr::select(-empty_prop_FU2)
 
 ```
+
 
 ```{r}
 ##change character responses to numeric / true/false
@@ -151,7 +159,7 @@ df_content_FU2 = cbind(ID = data_attention_checked_FU2$ID, df_boolean_FU2, df_nu
 ```
 
 
-Reverse score items 
+## Reverse Score
 
 ```{r}
 ##checked using df_FU2 

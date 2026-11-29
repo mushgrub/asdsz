@@ -1,10 +1,13 @@
 ---
 title: "AQ Factor Analysis FU1"
-output: html_document
+output: 
+  html_document:
+    code_folding: hide
+    number_sections: true
 date: "11/2/26"
 ---
 
-Autism Quotient factors 
+# Autism Quotient factors FU1
 
 Now that our data are useable, we need to look at the factor structure of the Autism Quotient (AQ) and to select the autism items to be retained for the remaining analyses. 
 
@@ -34,7 +37,11 @@ Pull AQ items only, which has 39 questions total.
 survey = read.csv("AQ imputed.csv") %>% dplyr::select(-X, -ID)
 ```
 
+## Internal Consistency
+
 The first step is to look at the internal consistency and performance of the AQ factors. Note that I am not entirely confident as to why certain items were excluded when examining these factors beyond replication from Zhu et al., (2022). 
+
+### Social Discourse Convention
 
 Social Discourse Convention Items, to look at internal consistency of 1) the original Social Discourse convention items from Zhu et al. (2022); 2) all Social Discourse Convention items, including items from BAAP and SRS-2; and 3) all Social Discourse Convention items minus from SRS-2 (i.e., AQ._5).
 
@@ -53,6 +60,8 @@ survey %>% dplyr::select(AQ._1:AQ._8) %>% psych::alpha()
 survey %>% dplyr::select(AQ._1:AQ._8, -AQ._5) %>% psych::alpha()
 ```
 
+### Interest in Details/Patterns
+
 Interest in Details/Pattern Items, to look at internal consistency of 1) the original Interest in Details/Pattern items from Zhu et al., (2022); 2) all Interest in Details/Pattern items, including items from IASQ; and 3) all Interest in Details/Pattern items, but excluding items 15 and 16 (which I assume was originally due to poor fit but can't be sure; this was what Iris had included).
 
 ```{r}
@@ -68,6 +77,8 @@ survey %>% dplyr::select(AQ._9:AQ._17) %>% psych::alpha()
 survey %>% dplyr::select(AQ._9:AQ._14, AQ._17) %>% psych::alpha()
 ```
 
+###Imagination Ability
+
 Imagination Ability Items, to look at internal consistency of 1) the original Imagination Ability items from Zhu et al., (2022); 2) all Imagination Ability items, including two new items created for this survey; and 3) all Imagination Ability items, but excluding two new items created for this survey.
 
 ```{r}
@@ -82,6 +93,8 @@ survey %>% dplyr::select(AQ._18:AQ._26) %>% psych::alpha()
 ##all Imagination Ability Items, but with two new items dropped
 survey %>% dplyr::select(AQ._18:AQ._26, -AQ._23,-AQ._24) %>% psych::alpha()
 ```
+
+### Social Cognition
 
 Social Cognition Items, to look at internal consistency of 1) the original Social Cognition items from Zhu et al., (2022); 2) all Social Cognition items, including including item from IASQ; and 3) all Social Cognition Items, but with item from IASQ dropped.
 
@@ -100,6 +113,8 @@ survey %>% dplyr::select(AQ._27:AQ._34) %>% corr.test()
 survey %>% dplyr::select(AQ._27:AQ._34) %>% psych::alpha()
 ```
 
+### Social Anhedonia
+
 Social Anhedonia Items; note that all items were retained in the present study. 
 
 ```{r}
@@ -107,7 +122,7 @@ Social Anhedonia Items; note that all items were retained in the present study.
 survey %>% dplyr::select(AQ._36:AQ._41) %>% psych::alpha()
 ```
 
-Original AQ measures
+## Original AQ measures
 
 Original AQ measures are referring to the items from Zhu et al., (2022) (excluding AQ items loading onto desire for predictability/routine, which were not included in the present study). 
 
@@ -117,6 +132,7 @@ AQ_original = survey %>% dplyr::select(AQ._1:AQ._3, AQ._9:AQ._14, AQ._18:AQ._22,
 
 ```
 
+### Parallel Analysis
 
 Determine number of factors using Parallel Analysis 
 
@@ -126,6 +142,8 @@ paran(AQ_original, cfa=FALSE, graph=TRUE,
 ```
 
 Results suggest that five factors emerge from the Original AQ (from Zhu et al).
+
+### 5-Factor PAF
 
 Now we run Principal Axis Factoring using five factors and extract the factor loadings and communalities. We can also look at the p-value, degrees of freedom, Chi-square, TLI, CFI, and RMSEA to examine fit. 
 
@@ -143,6 +161,8 @@ mod_original_PAF$TLI
 1 - (1 - mod_original_PAF$TLI)* mod_original_PAF$dof / mod_original_PAF$null.dof
 mod_original_PAF$RMSEA
 ```
+
+### 5-Factor EFA
 
 AQ Exploratory Factor Analysis with five factors and maximum likelihood factor analysis. 
 
@@ -162,6 +182,8 @@ AQ_EFA_mod_original$TLI
 
 
 ```
+
+### CFA
 
 Confirmatory factor analysis with with Original AQ items only. 
 
@@ -190,9 +212,11 @@ summary(cfa_mod_original, standardized=TRUE, fit.measures=TRUE)
 write.csv(round(inspect(cfa_mod_original,what="std")$lambda,2), "aq original cfa.csv")
 ```
 
-New AQ Measures 
+## New AQ Measures 
 
 These analyses include all 39 AQ items that were administered in FU1
+
+### Parallel Analysis
 
 ```{r}
 paran(survey, cfa=FALSE, graph=TRUE,
@@ -200,6 +224,8 @@ paran(survey, cfa=FALSE, graph=TRUE,
 ```
 
 Above results also indicate that there are 5 AQ factors 
+
+### 5-Factor PAF
 
 Now we run Principal Axis Factoring using five factors and extract the factor loadings and communalities, which are saved as csv files. We can also look at the p-value, degrees of freedom, Chi-square, TLI, CFI, and RMSEA to examine fit. 
 
@@ -216,6 +242,8 @@ mod_new_PAF$RMSEA
 
 mod_new_PAF
 ```
+
+### 5-Factor EFA
 
 AQ Exploratory Factor Analysis with five factors and maximum likelihood factor analysis. 
 
@@ -259,6 +287,7 @@ write.csv(AQ_scores, "AQ scores.csv")
 #AQ_imputed = survey %>%  dplyr::select(-AQ._20, -AQ._21, -AQ._29, -X, -AQ._9, -AQ._12, -AQ._15, -AQ._19, -AQ._23, -AQ._24, -AQ._35, -AQ._7, -AQ._16)
 ```
 
+### CFA
 
 Finally, the CFA for the new AQ, which includes all 39 AQ items administered in FU1.  
 

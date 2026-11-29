@@ -1,10 +1,13 @@
 ---
-title: "AQ schizotypy factor analysis FU2"
-output: html_document
+title: "AQ Schizotypy Factor Analysis FU2"
+output: 
+  html_document:
+    code_folding: hide
+    number_sections: true
 date: "11/17/26"
 ---
 
-AQ and Schizotypy Factor Analysis FU1
+# AQ and Schizotypy Factor Analysis FU1
 
 These are the actual factor analyses we are most interested in. 
 
@@ -22,22 +25,9 @@ data_FU2 = read.csv("complete scores winsorzied FU2.csv")
 ```
 
 
-### Correlations
+## Exploratory Factor Analyses and Principal Axis Factoring
 
-```{r}
-
-#aberrant_salience = data_chirica %>% dplyr::select(wss_magical_ideation_scores, spq_unusual_perception, spq_magical_thinking, spq_suspiciousness, spq_idea_of_reference, spq_odd_speech, original_AQ_social_discourse, wss_perceptual_aberration_score, original_AQ_pattern, spq_eccentric_behavior) %>% rowMeans(na.rm=T)
-
-#asociality = data_chirica %>% dplyr::select(original_AQ_social_anhedonia, spq_no_close_friends, spq_social_anxiety, spq_constricted_affect, wss_social_anhedonia_score) %>% rowMeans(na.rm=T)
-
-#non_divergent = data_chirica %>% dplyr::select(original_AQ_imagination, wss_physical_anhedonia_score, original_AQ_social_anhedonia)%>% rowMeans(na.rm=T)
-
-#cbind(aberrant_salience, asociality, non_divergent) %>% corr.test()
-```
-
-
-
-including MSS Disorganized Schizotypy
+Including all schizotypy and AQ subscales 
 
 
 ```{r}
@@ -52,7 +42,9 @@ new_data_FU2 = data_FU2 %>% dplyr::select(
 paran(new_data_FU2, cfa=FALSE, graph=TRUE,
       color=TRUE, col=c("black", "red", "blue"))
 ```
+parallel analysis suggests we retain 3 factors!
 
+### 3-Factor PAF 
 
 ```{r}
 new_data_mod_3F_PA_FU2 = fa(new_data_FU2, nfactors = 3, fm = "pa")
@@ -71,6 +63,7 @@ summary(new_data_mod_3F_PA_FU2)
 write.csv(new_data_mod_3F_PA_FU2$communality, "New Model FU2 3 factor PA Communality.csv")
 write.csv(new_data_mod_3F_PA_FU2$loadings, "New Model FU2 3 factor PA Loadings.csv")
 ```
+### 3-Factor EFA
 
 ```{r}
 new_data_mod_3F_EFA_FU2 = fa(new_data_FU2, nfactors = 3, fm = "ml")
@@ -90,6 +83,9 @@ write.csv(new_data_mod_3F_EFA_FU2$communality, "New Model FU2 3 factor EFA Commu
 write.csv(new_data_mod_3F_EFA_FU2$loadings, "New Model FU2 3 factor EFA Loadings.csv")
 ```
 
+
+### 4-Factor PAF
+
 ```{r}
 new_data_mod_4F_PA_FU2 = fa(new_data_FU2, nfactors = 4, fm = "pa")
 
@@ -108,6 +104,8 @@ write.csv(new_data_mod_4F_PA_FU2$communality, "New Model FU2 4 Factor PA Communa
 write.csv(new_data_mod_4F_PA_FU2$loadings, "New Model FU2 4 Factor PA Loadings.csv")
 ```
 
+### 4-Factor EFA
+
 ```{r}
 new_data_mod_4F_EFA_FU2 = fa(new_data_FU2, nfactors = 4, fm = "ml")
 new_data_mod_4F_EFA_FU2$PVAL
@@ -125,7 +123,9 @@ write.csv(new_data_mod_4F_EFA_FU2$communality, "New Model FU2 4 Factor EFA Commu
 write.csv(new_data_mod_4F_EFA_FU2$loadings, "New Model FU2 4 Factor EFA Loadings.csv")
 ```
 
-CFA for the three-factor model, based on EFA and PA 
+## Confirmatory Factor Analyses 
+
+### CFA for the three-factor model, based on EFA and PA 
 
 ```{r}
 cfa_3F_FU2 = "
@@ -142,7 +142,8 @@ summary(cfa_3f,fit.measures=T,standardized=TRUE)
 cfa_3f
 ```
 
-CFA for the four-factor model, based on PAC factor loadings (the EFA using ML had 6 cross-loadings)
+### CFA for the four-factor model, based on PAC factor loadings (the EFA using ML had 6 cross-loadings)
+
 ```{r}
 cfa_4F_PAC_FU2 = "
 aberrant_salience =~ wss_magical_ideation_scores_FU2 + wss_perceptual_aberration_score_FU2 + new_AQ_pattern_FU2
@@ -161,14 +162,26 @@ cfa_4f_PAC_model_FU2
 ```
 
 
-correlations using SEM
+## Structural Equation Modeling
+
+Structural Equation Modeling (SEM) includes correlations of 3 common asd/sz factors with SeSS, ASI, REI FI, REI NfC, and BIF. 
+
+SEM was determined by loadings, communnalities, and theoretical understanding of these constructs. 
+
+Note the three factors and which asd/sz subscales load on to them:
+
+1. "Aberrant Salience" factor is measured by WSS magical ideation, WSS perceptual aberration, and AQ interest in details/patterns.
+
+2. "Asociality" factor is measured by SPQ no close friends and constricted affect; WSS physical anhedonia; and AQ social anhedonia.
+
+3. "Non-Divergent Thinking" factor is measured by MSS disorganized schizotypy; SPQ eccentric behavior; and AQ social discourse convention, social cognition, and imagination ability. 
 
 ```{r}
 
 sem_correlation_syntax_FU2 = "
 aberrant_salience =~ wss_magical_ideation_scores_FU2 + wss_perceptual_aberration_score_FU2 + new_AQ_pattern_FU2
 
-asociality =~ new_AQ_social_anhedonia_FU2 + wss_physical_anhedonia_score_FU2+ spq_no_close_friends_FU2 +  spq_constricted_affect_FU2 
+asociality =~ new_AQ_social_anhedonia_FU2 + wss_physical_anhedonia_score_FU2 + spq_no_close_friends_FU2 +  spq_constricted_affect_FU2 
 
 non_divergent_thinking =~ new_AQ_social_cogition_FU2 + new_AQ_social_discourse_FU2 + new_AQ_imagination_FU2+ spq_eccentric_behavior_FU2 +  MSS_scores_FU2
 
@@ -218,7 +231,37 @@ summary(correlation_mod_FU2,fit.measures=T,standardized=TRUE)
 
 ```
 
+## Correlations
+
 Finally, we look at the associations between all individual autism and schizotypy subscales and: (a) aberrant salience; (b) sensory sensitivity; (c) rational-experiential thinking style; and (d) processing style. AI was used to aid in the generation of correlation matrix. 
+
+Key for the correlation matrix:
+Note that all "original" Autism Quotient (AQ) subscales only included items retained in the AQ factor structure from Zhu et al. (2022). All "new" AQ items refer subscales composed of items that were retained in Follow Up 2.
+
+1. original_AQ_social_anhedonia_FU2 = Zhu et al., (2022) Autism Quotient Social (AQ) Anhedonia (AQ29-AQ34)
+2. original_AQ_pattern_FU2 = Zhu et al., (2022) AQ Interest in Details and Patterns (AQ8-AQ12)
+3. original_AQ_social_cognition_FU2 = Zhu et al., (2022) AQ Social Cognition (AQ21-AQ25)
+4. original_AQ_social_discourse_FU2 = Zhu et al., (2022) AQ Social Discourse Convention (AQ1-AQ3)
+5. original_AQ_imagination_FU2 = Zhu et al., (2022) AQ Imagination Ability (AQ14-AQ18)
+6. new_AQ_social_anhedonia_FU2 = AQ Social Anhedonia (AQ29-AQ34)
+7. new_AQ_pattern_FU2 = AQ Interest in Details/Patterns (AQ29-AQ34)
+8. new_AQ_social_cogition_FU2 = AQ Social Cognition
+9. new_AQ_social_discourse_FU2 = AQ Social Discourse Convention
+10. new_AQ_imagination_FU2 = AQ Imagination Ability 
+11. wss_magical_ideation_scores_FU2 = Wisconsin Schizotypy Scales (WSS) Magical Ideation
+12. wss_perceptual_aberration_score_FU2 = WSS Perceptual Aberration
+13. wss_physical_anhedonia_score_FU2 = WSS Physical Anhedonia
+14. spq_no_close_friends_FU2 = Schizotypal Personality Questionnaire (SPQ) No Close Friends
+15. spq_constricted_affect_FU2 = SPQ Constricted Affect
+16. MSS_scores_FU2 = Multidimensional Schizotypy Scale-Brief Disorganized Subscale
+17. spq_eccentric_behavior_FU2 = SPQ Eccentric Behavior
+18. visual_score_FU2 = Sensory Sensitivity Scale (SeSS) Visual Sensitivity
+19. auditory_score_FU2 = SeSS Auditory Sensitivity
+20. SeSS_FU2 = SeSS Overall Sensory Sensitivity
+21. ASI_score_FU2 = Aberrant Salience Index Increased Significance Subscale
+22. REI_NFC_score_FU2 =	Rational-Experiential Inventory (REI) Short Form Need for Cognition
+23. REI_FI_score_FU2 = REI Faith in Intuition 
+24. BIF = Behavior Identification Form 
 
 ```{r}
 
