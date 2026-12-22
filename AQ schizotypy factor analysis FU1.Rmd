@@ -16,7 +16,52 @@ library(psych)
 library(paran)
 library(lavaan)
 library(knitr)
+library(purrr)
+library(tibble)
+library(kableExtra)
+library(gt)
 ```
+```{r}
+
+##labeling for tables
+labels <- c(
+  aberrant_salience = "Aberrant Salience",
+  Asociality = "Asociality",
+  Concrete_thinking = "Concrete Thinking", 
+  non_divergent_thinking = "Non-Divergent Thinking",
+  original_AQ_social_anhedonia = "Org AQ Social Anhedonia", 
+  original_AQ_pattern = "Org AQ Patterns",
+  original_AQ_social_cognition = "Org AQ Social Cogntition",
+  original_AQ_social_discourse = "Org AQ Social Discourse Convention",
+  original_AQ_imagination = "Org AQ Imagination Ability",
+  new_AQ_social_anhedonia = "AQ Social Anhedonia",
+  new_AQ_pattern = "AQ Patterns",
+  new_AQ_social_cogition = "AQ Social Cognition",
+  new_AQ_social_discourse = "AQ Social Discourse Convention",
+  new_AQ_imagination = "AQ Imagination Ability",
+  wss_magical_ideation_scores = "WSS Magical Ideation",
+  wss_perceptual_aberration_score = "WSS Perceptual Abberation",
+  spq_idea_of_reference = "SPQ Ideas of Reference", 
+  spq_suspiciousness = "SPQ Suspisciousness",
+  spq_magical_thinking = "SPQ Magical Thinking",
+  spq_unusual_perception = "SPQ Unusual Perceptual Experiences",
+  wss_social_anhedonia_score = "WSS Social Anhedonia",
+  wss_physical_anhedonia_score = "WSS Physical Anhedonia",
+  spq_no_close_friends = "SPQ No Close Friends",
+  spq_constricted_affect = "SPQ Constricted Affect",
+  spq_social_anxiety = "SPQ Social Anxiety",
+  MSS = "MSS Disorganized",
+  spq_eccentric_behavior = "SPQ Eccentric Behavior",
+  spq_odd_speech = "SPQ Odd Speech",
+  visual_score = "SeSS Visual Sensitvity",
+  auditory_score = "SeSS Auditory Sensitivity",
+  somatosensory_score = "SeSS Somatosensory Sensitivity",
+  SeSS = "SeSS Overall Sensitivity",
+  ASI_score = "ASI Increased Significance"  
+)
+
+```
+
 
 ```{r}
 data = read.csv("complete scores winsorzied.csv")
@@ -224,36 +269,179 @@ write.csv(new_data_mod$communality, "New Communality 4F PAF FU1.csv")
 
 ### Original Chirica CFA
 
+This CFA is replicated based on Chirica's findings; they exclude MSS disorganized and use only selected items from the AQ. 
+
 ```{r}
 cfa_original = "
 aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + spq_odd_speech + original_AQ_social_discourse + wss_perceptual_aberration_score + original_AQ_pattern + spq_eccentric_behavior
 
 Asociality =~ original_AQ_social_anhedonia + spq_no_close_friends + spq_social_anxiety + spq_constricted_affect + wss_social_anhedonia_score
 
-non_divergent_thinking =~ original_AQ_imagination + wss_physical_anhedonia_score + original_AQ_social_cognition
+Concrete_thinking =~ original_AQ_imagination + wss_physical_anhedonia_score + original_AQ_social_cognition
 "
 
 mod_replication = cfa(cfa_original, data)
 summary(mod_replication,fit.measures=T,standardized=TRUE)
 
 mod_replication
+
+cfa_original_fit_table <- data.frame(
+  Index = c("Chi-square", "df", "p", "CFI", "TLI", "RMSEA", "SRMR"), 
+  Value = round(fitMeasures(mod_replication, c("chisq", "df", "pvalue", "cfi", "tli",
+                                   "rmsea", "srmr")), 3)
+)
+cfa_original_fit_table
+
+cfa_original_loadings <- standardizedSolution(mod_replication)
+cfa_original_loadings <- subset(cfa_original_loadings, op == "=~")
+
+cfa_original_loadings_table <- data.frame(
+  Factor = cfa_original_loadings$lhs,
+  Subscale = cfa_original_loadings$rhs,
+  Std_Loading = round(cfa_original_loadings$est.std, 3), 
+  SE = round(cfa_original_loadings$se, 3), 
+  z = round(cfa_original_loadings$z, 2), 
+  p = round(cfa_original_loadings$pvalue, 3)
+)
+
+cfa_original_loadings_table$Factor <- labels[cfa_original_loadings_table$Factor]
+cfa_original_loadings_table$Subscale <- labels[cfa_original_loadings_table$Subscale]
+
+cfa_original_loadings_table
+
 ```
 
-### CFA EXCLUDING MSS Disorganized 
+
+### 3-Factor CFA 
+
+This CFA was created following the recommended factor loadings from the EFA and PAF results. These results largely map on to loadings from FU2, but diverge in that AQ Imagination Ability and AQ Social Cognition load on to the Asociality factor rather than the Non-Divergent Thinking Factor. 
+
+This factor structure diverges from Chirica's in several ways:
+1. SPQ Odd Speech, SPQ Eccentric Behavior, and AQ Social Discourse Convention migrated from Factor 1 (Chirica's Aberrant Salience) to  Factor 3 (FU1 Non-Divergent Thinking)
+2. AQ Imagination Ability and AQ Social Cognition migrated from Factor 3 (Chirica's Concrete Thinking) to Factor 2 (FU1's Asociality)
+3. AQ Social Discourse Convention was the only subscale retained in Factor 3; 
 
 ```{r}
+cfa_3F_FU1 = "
+aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + wss_perceptual_aberration_score + new_AQ_pattern
 
-cfa_excluding_mss = "
-aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + spq_odd_speech + new_AQ_social_discourse + wss_perceptual_aberration_score + new_AQ_pattern + spq_eccentric_behavior
+Asociality =~ new_AQ_social_anhedonia + wss_physical_anhedonia_score + spq_no_close_friends + spq_constricted_affect + wss_social_anhedonia_score + new_AQ_imagination + new_AQ_social_cogition 
 
-Asociality =~ new_AQ_social_anhedonia + spq_no_close_friends + spq_social_anxiety + spq_constricted_affect + wss_social_anhedonia_score
-
-non_divergent_thinking =~ new_AQ_imagination + wss_physical_anhedonia_score + new_AQ_social_cogition
+non_divergent_thinking =~  new_AQ_social_discourse + spq_social_anxiety + spq_eccentric_behavior + spq_odd_speech + MSS
 "
 
-mod_excluding_MSS = cfa(cfa_excluding_mss, data)
-summary(mod_excluding_MSS,fit.measures=T,standardized=TRUE)
+mod_3F_FU1 = cfa(cfa_3F_FU1, data)
+summary(mod_3F_FU1, fit.measures=T,standardized=TRUE)
+
+cfa_3F_FU1_fit_table <- data.frame(
+  Index = c("Chi-square", "df", "p", "CFI", "TLI", "RMSEA", "SRMR"), 
+  Value = round(fitMeasures(mod_3F_FU1, c("chisq", "df", "pvalue", "cfi", "tli",
+                                   "rmsea", "srmr")), 3)
+)
+cfa_3F_FU1_fit_table
+
+cfa_3F_FU1_loadings <- standardizedSolution(mod_3F_FU1)
+cfa_3F_FU1_loadings <- subset(cfa_3F_FU1_loadings, op == "=~")
+
+cfa_3F_FU1_loadings_table <- data.frame(
+  Factor = cfa_3F_FU1_loadings$lhs,
+  Subscale = cfa_3F_FU1_loadings$rhs,
+  Std_Loading = round(cfa_3F_FU1_loadings$est.std, 3), 
+  SE = round(cfa_3F_FU1_loadings$se, 3), 
+  z = round(cfa_3F_FU1_loadings$z, 2), 
+  p = round(cfa_3F_FU1_loadings$pvalue, 3)
+)
+
+cfa_3F_FU1_loadings_table$Factor <- labels[cfa_3F_FU1_loadings_table$Factor]
+cfa_3F_FU1_loadings_table$Subscale <- labels[cfa_3F_FU1_loadings_table$Subscale]
+
+cfa_3F_FU1_loadings_table
+
+
 ```
+
+
+### 3-Factor CFA Following Factor Structure found in FU2
+
+This model includes all scales administered in FU1
+
+```{r}
+cfa_followingFU2 = "
+aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + wss_perceptual_aberration_score + new_AQ_pattern
+
+Asociality =~ new_AQ_social_anhedonia + wss_physical_anhedonia_score + spq_no_close_friends + spq_constricted_affect + wss_social_anhedonia_score
+
+non_divergent_thinking =~ new_AQ_imagination  + new_AQ_social_cogition + new_AQ_social_discourse + spq_social_anxiety + spq_eccentric_behavior + spq_odd_speech + MSS
+"
+
+mod_followingFU2 = cfa(cfa_followingFU2, data)
+summary(mod_followingFU2, fit.measures=T,standardized=TRUE)
+
+cfa_followingFU2_fit_table <- data.frame(
+  Index = c("Chi-square", "df", "p", "CFI", "TLI", "RMSEA", "SRMR"), 
+  Value = round(fitMeasures(mod_followingFU2, c("chisq", "df", "pvalue", "cfi", "tli",
+                                   "rmsea", "srmr")), 3)
+)
+cfa_followingFU2_fit_table
+
+cfa_followingFU2_loadings <- standardizedSolution(mod_followingFU2)
+cfa_followingFU2_loadings <- subset(cfa_followingFU2_loadings, op == "=~")
+
+cfa_followingFU2_loadings_table <- data.frame(
+  Factor = cfa_followingFU2_loadings$lhs,
+  Subscale = cfa_followingFU2_loadings$rhs,
+  Std_Loading = round(cfa_followingFU2_loadings$est.std, 3), 
+  SE = round(cfa_followingFU2_loadings$se, 3), 
+  z = round(cfa_followingFU2_loadings$z, 2), 
+  p = round(cfa_followingFU2_loadings$pvalue, 3)
+)
+cfa_followingFU2_loadings_table$Factor <- labels[cfa_followingFU2_loadings_table$Factor]
+cfa_followingFU2_loadings_table$Subscale <- labels[cfa_followingFU2_loadings_table$Subscale]
+
+cfa_followingFU2_loadings_table
+
+```
+This model seems to have poor fit, and imagination ability seems to load poorly. 
+
+### 3-Factor CFA without WSS Physical Anhedonia
+```{r}
+cfa_no_WSSPhyAnh = "
+aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + wss_perceptual_aberration_score + new_AQ_pattern
+
+Asociality =~ new_AQ_social_anhedonia + spq_no_close_friends + spq_constricted_affect + wss_social_anhedonia_score + new_AQ_social_cogition + new_AQ_imagination
+
+
+non_divergent_thinking =~ new_AQ_social_discourse + spq_social_anxiety + spq_eccentric_behavior + spq_odd_speech + MSS
+"
+
+mod_no_WSSPhyAnh = cfa(cfa_no_WSSPhyAnh, data)
+summary(mod_noWSSPhyAnh, fit.measures = TRUE,standardized = TRUE)
+
+cfa_no_WSSPhyAnh_fit_table <- data.frame(
+  Index = c("Chi-square", "df", "p", "CFI", "TLI", "RMSEA", "SRMR"), 
+  Value = round(fitMeasures(mod_no_WSSPhyAnh, c("chisq", "df", "pvalue", "cfi", "tli",
+                                   "rmsea", "srmr")), 3)
+)
+cfa_no_WSSPhyAnh_fit_table
+
+cfa_no_WSSPhyAnh_loadings <- standardizedSolution(mod_no_WSSPhyAnh)
+cfa_no_WSSPhyAnh_loadings <- subset(cfa_no_WSSPhyAnh_loadings, op == "=~")
+
+cfa_no_WSSPhyAnh_loadings_table <- data.frame(
+  Factor = cfa_no_WSSPhyAnh_loadings$lhs,
+  Subscale = cfa_no_WSSPhyAnh_loadings$rhs,
+  Std_Loading = round(cfa_no_WSSPhyAnh_loadings$est.std, 3), 
+  SE = round(cfa_no_WSSPhyAnh_loadings$se, 3), 
+  z = round(cfa_no_WSSPhyAnh_loadings$z, 2), 
+  p = round(cfa_no_WSSPhyAnh_loadings$pvalue, 3)
+)
+
+cfa_no_WSSPhyAnh_loadings_table$Factor <- labels[cfa_no_WSSPhyAnh_loadings_table$Factor]
+cfa_no_WSSPhyAnh_loadings_table$Subscale <- labels[cfa_no_WSSPhyAnh_loadings_table$Subscale]
+
+cfa_no_WSSPhyAnh_loadings_table
+```
+
 
 
 ### Structural Equation Modeling 
@@ -279,25 +467,27 @@ aberrant_salience_positive =~ wss_magical_ideation_scores + spq_unusual_percepti
 
 asociality =~ new_AQ_social_anhedonia + spq_no_close_friends+ spq_constricted_affect + wss_social_anhedonia_score + new_AQ_imagination + new_AQ_social_cogition + wss_physical_anhedonia_score
 
-aberrant_salience_disorganized =~  new_AQ_social_discourse  +  spq_eccentric_behavior + spq_odd_speech + MSS + spq_social_anxiety
+non_divergent_thinking =~  new_AQ_social_discourse  +  spq_eccentric_behavior + spq_odd_speech + MSS + spq_social_anxiety
 
 aberrant_salience_positive ~~ asociality
-aberrant_salience_positive ~~ aberrant_salience_disorganized
-asociality ~~ aberrant_salience_disorganized
+aberrant_salience_positive ~~ non_divergent_thinking
+asociality ~~ non_divergent_thinking
 
 SeSS ~~ aberrant_salience_positive
 SeSS ~~ asociality
-SeSS ~~ aberrant_salience_disorganized
+SeSS ~~ non_divergent_thinking
 
 ASI_score ~~ aberrant_salience_positive
 ASI_score ~~ asociality
-ASI_score ~~ aberrant_salience_disorganized
+ASI_score ~~ non_divergent_thinking
 
 SeSS ~~ ASI_score
 "
 
 correlation_mod = sem(correlation_syntax, data)
 summary(correlation_mod,fit.measures=T,standardized=TRUE)
+
+
 
 ```
 

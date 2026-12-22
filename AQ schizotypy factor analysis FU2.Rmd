@@ -13,10 +13,45 @@ These are the actual factor analyses we are most interested in.
 
 ```{r}
 library(dplyr)
+library(tidyr)
 library(psych)
 library(paran)
 library(lavaan)
 library(knitr)
+```
+```{r}
+##labels for tables
+
+labels_FU2 <- c(
+  aberrant_salience = "Aberrant Salience",
+  Asociality = "Asociality",
+  asociality = "Asociality",
+  non_divergent_thinking = "Non-Divergent Thinking",
+  original_AQ_social_anhedonia_FU2 = "Org AQ Social Anhedonia",
+  original_AQ_pattern_FU2 = "Org AQ Interest in Details/Patterns",
+  original_AQ_social_cognition_FU2 = "Org AQ Social Cognition",
+  original_AQ_social_discourse_FU2 = "Org AQ Social Discourse Convention",
+  original_AQ_imagination_FU2 = "Org AQ Imagination Ability",
+  new_AQ_social_anhedonia_FU2 = "AQ Social Anhedonia",
+  new_AQ_pattern_FU2 = "AQ Interest in Details/Patterns",
+  new_AQ_social_cogition_FU2 = "AQ Social Cognition",
+  new_AQ_social_discourse_FU2 = "AQ Social Discourse Convention",
+  new_AQ_imagination_FU2 = "AQ Imagination Ability",
+  wss_magical_ideation_scores_FU2 = "WSS Magical Ideation",
+  wss_perceptual_aberration_score_FU2 = "WSS Perceptual Aberration",
+  wss_physical_anhedonia_score_FU2 = "WSS Physical Anhedonia",
+  spq_no_close_friends_FU2 = "SPQ No Close Friends",
+  spq_constricted_affect_FU2 = "SPQ Constricted Affect",
+  MSS_scores_FU2 = "MSS Disorganized",
+  spq_eccentric_behavior_FU2 = "SPQ Eccentric Behavior",
+  visual_score_FU2 = "SeSS Visual Sensitivity",
+  auditory_score_FU2 = "SeSS Auditory Sensitivity",
+  SeSS_FU2 = "SeSS Overall Sensory Sensitivity",
+  ASI_score_FU2 = "ASI Increased Significance",
+  REI_NFC_score_FU2 =	"REI Need for Cognition",
+  REI_FI_score_FU2 = "REI Faith in Intuition", 
+  BIF = "Behavior Identification Form" 
+  )
 ```
 
 ```{r}
@@ -125,40 +160,90 @@ write.csv(new_data_mod_4F_EFA_FU2$loadings, "New Model FU2 4 Factor EFA Loadings
 
 ## Confirmatory Factor Analyses 
 
-### CFA for the three-factor model, based on EFA and PA 
+### CFA for the three-factor model, based on EFA and PAF 
 
 ```{r}
 cfa_3F_FU2 = "
 aberrant_salience =~ wss_magical_ideation_scores_FU2 + wss_perceptual_aberration_score_FU2 + new_AQ_pattern_FU2
 
-Asociality =~ new_AQ_social_anhedonia_FU2 + wss_physical_anhedonia_score_FU2+ spq_no_close_friends_FU2 +  spq_constricted_affect_FU2 
+Asociality =~ new_AQ_social_anhedonia_FU2 + wss_physical_anhedonia_score_FU2 + spq_no_close_friends_FU2 +  spq_constricted_affect_FU2 
 
-non_divergent_thinking =~ new_AQ_social_cogition_FU2 + new_AQ_social_discourse_FU2 + new_AQ_imagination_FU2+ spq_eccentric_behavior_FU2 +  MSS_scores_FU2
+non_divergent_thinking =~ new_AQ_social_cogition_FU2 + new_AQ_social_discourse_FU2 + new_AQ_imagination_FU2 + spq_eccentric_behavior_FU2 +  MSS_scores_FU2
 "
 
-cfa_3f = cfa(cfa_3F_FU2, data_FU2)
-summary(cfa_3f,fit.measures=T,standardized=TRUE)
+mod_cfa_3f = cfa(cfa_3F_FU2, data_FU2)
+summary(mod_cfa_3f,fit.measures=T,standardized=TRUE)
 
-cfa_3f
+mod_cfa_3f
+
+cfa_3F_FU2_fit_table <- data.frame(
+  Index = c("Chi-square", "df", "p", "CFI", "TLI", "RMSEA", "SRMR"), 
+  Value = round(fitMeasures(mod_cfa_3f, c("chisq", "df", "pvalue", "cfi", "tli",
+                                   "rmsea", "srmr")), 3)
+)
+kable(cfa_3F_FU2_fit_table, caption = "CFA Fit Indicie FU2")
+
+cfa_3F_FU2_loadings <- standardizedSolution(mod_cfa_3f)
+cfa_3F_FU2_loadings <- subset(cfa_3F_FU2_loadings, op == "=~")
+
+cfa_3F_FU2_loadings_table <- data.frame(
+  Factor = cfa_3F_FU2_loadings$lhs,
+  Subscale = cfa_3F_FU2_loadings$rhs,
+  Std_Loading = round(cfa_3F_FU2_loadings$est.std, 3), 
+  SE = round(cfa_3F_FU2_loadings$se, 3), 
+  z = round(cfa_3F_FU2_loadings$z, 2), 
+  p = round(cfa_3F_FU2_loadings$pvalue, 3)
+)
+
+cfa_3F_FU2_loadings_table$Factor <- labels_FU2[cfa_3F_FU2_loadings_table$Factor]
+cfa_3F_FU2_loadings_table$Subscale <- labels_FU2[cfa_3F_FU2_loadings_table$Subscale]
+
+
+kable(cfa_3F_FU2_loadings_table, caption = "CFA Factor Loadings FU2")
+
+
 ```
 
-### CFA for the four-factor model, based on PAC factor loadings (the EFA using ML had 6 cross-loadings)
+### CFA for the three-factor model WIHTOUT WSS Physical Anhedonia
 
 ```{r}
-cfa_4F_PAC_FU2 = "
+cfa_3F_no_PhyAnh_FU2 = "
 aberrant_salience =~ wss_magical_ideation_scores_FU2 + wss_perceptual_aberration_score_FU2 + new_AQ_pattern_FU2
 
-Asociality =~ new_AQ_social_anhedonia_FU2 +  spq_no_close_friends_FU2 +  spq_constricted_affect_FU2 
+Asociality =~ new_AQ_social_anhedonia_FU2 + spq_no_close_friends_FU2 + spq_constricted_affect_FU2 
 
-non_divergent_thinking =~ new_AQ_social_cogition_FU2 + new_AQ_social_discourse_FU2 + spq_eccentric_behavior_FU2 +  MSS_scores_FU2
-
-hyposensitivity =~ new_AQ_imagination_FU2 + wss_physical_anhedonia_score_FU2
+non_divergent_thinking =~ new_AQ_social_cogition_FU2 + new_AQ_social_discourse_FU2 + new_AQ_imagination_FU2 + spq_eccentric_behavior_FU2 +  MSS_scores_FU2
 "
 
-cfa_4f_PAC_model_FU2 = cfa(cfa_4F_PAC_FU2, data_FU2)
-summary(cfa_4f_PAC_model_FU2,fit.measures=T,standardized=TRUE)
+mod_cfa_3f_no_PhyAnh <- cfa(cfa_3F_no_PhyAnh_FU2, data_FU2)
+summary(mod_cfa_3f_no_PhyAnh,fit.measures=T,standardized=TRUE)
 
-cfa_4f_PAC_model_FU2
+mod_cfa_3f_no_PhyAnh
+
+cfa_3F_no_PhyAnh_FU2_fit_table <- data.frame(
+  Index = c("Chi-square", "df", "p", "CFI", "TLI", "RMSEA", "SRMR"), 
+  Value = round(fitMeasures(mod_cfa_3f_no_PhyAnh, c("chisq", "df", "pvalue", "cfi", "tli",
+                                   "rmsea", "srmr")), 3)
+)
+kable(cfa_3F_no_PhyAnh_FU2_fit_table, caption = "CFA Fit Indicies FU2 (No WSS Physical Anhedonia)")
+
+cfa_3F_no_PhyAnh_FU2_loadings <- standardizedSolution(mod_cfa_3f_no_PhyAnh)
+cfa_3F_no_PhyAnh_FU2_loadings <- subset(cfa_3F_no_PhyAnh_FU2_loadings, op == "=~")
+
+cfa_3F_no_PhyAnh_FU2_loadings_table <- data.frame(
+  Factor = cfa_3F_no_PhyAnh_FU2_loadings$lhs,
+  Subscale = cfa_3F_no_PhyAnh_FU2_loadings$rhs,
+  Std_Loading = round(cfa_3F_no_PhyAnh_FU2_loadings$est.std, 3), 
+  SE = round(cfa_3F_no_PhyAnh_FU2_loadings$se, 3), 
+  z = round(cfa_3F_no_PhyAnh_FU2_loadings$z, 2), 
+  p = round(cfa_3F_no_PhyAnh_FU2_loadings$pvalue, 3)
+)
+
+cfa_3F_no_PhyAnh_FU2_loadings_table$Factor <- labels_FU2[cfa_3F_no_PhyAnh_FU2_loadings_table$Factor]
+cfa_3F_no_PhyAnh_FU2_loadings_table$Subscale <- labels_FU2[cfa_3F_no_PhyAnh_FU2_loadings_table$Subscale]
+
+kable(cfa_3F_no_PhyAnh_FU2_loadings_table, caption = "CFA Factor Loadings FU2 (No WSS Physical Anhedonia)")
+
 ```
 
 
@@ -181,32 +266,32 @@ Note the three factors and which asd/sz subscales load on to them:
 sem_correlation_syntax_FU2 = "
 aberrant_salience =~ wss_magical_ideation_scores_FU2 + wss_perceptual_aberration_score_FU2 + new_AQ_pattern_FU2
 
-asociality =~ new_AQ_social_anhedonia_FU2 + wss_physical_anhedonia_score_FU2 + spq_no_close_friends_FU2 +  spq_constricted_affect_FU2 
+Asociality =~ new_AQ_social_anhedonia_FU2 + wss_physical_anhedonia_score_FU2 + spq_no_close_friends_FU2 +  spq_constricted_affect_FU2 
 
 non_divergent_thinking =~ new_AQ_social_cogition_FU2 + new_AQ_social_discourse_FU2 + new_AQ_imagination_FU2+ spq_eccentric_behavior_FU2 +  MSS_scores_FU2
 
-aberrant_salience ~~ asociality
+aberrant_salience ~~ Asociality
 aberrant_salience ~~ non_divergent_thinking
-asociality ~~ non_divergent_thinking
+Asociality ~~ non_divergent_thinking
 
 SeSS_FU2 ~~ aberrant_salience
-SeSS_FU2 ~~ asociality
+SeSS_FU2 ~~ Asociality
 SeSS_FU2 ~~ non_divergent_thinking
 
 ASI_score_FU2 ~~ aberrant_salience
-ASI_score_FU2 ~~ asociality
+ASI_score_FU2 ~~ Asociality
 ASI_score_FU2 ~~ non_divergent_thinking
 
 REI_NFC_score_FU2 ~~ aberrant_salience
-REI_NFC_score_FU2 ~~ asociality
+REI_NFC_score_FU2 ~~ Asociality
 REI_NFC_score_FU2 ~~ non_divergent_thinking
 
 REI_FI_score_FU2 ~~ aberrant_salience
-REI_FI_score_FU2 ~~ asociality
+REI_FI_score_FU2 ~~ Asociality
 REI_FI_score_FU2 ~~ non_divergent_thinking
 
 BIF ~~ aberrant_salience
-BIF ~~ asociality
+BIF ~~ Asociality
 BIF ~~ non_divergent_thinking
 
 
@@ -226,8 +311,71 @@ REI_FI_score_FU2 ~~ BIF
 
 "
 
-correlation_mod_FU2 = sem(sem_correlation_syntax_FU2, data_FU2)
-summary(correlation_mod_FU2,fit.measures=T,standardized=TRUE)
+sem_correlation_mod_FU2 = sem(sem_correlation_syntax_FU2, data_FU2)
+summary(sem_correlation_mod_FU2,fit.measures=T,standardized=TRUE)
+
+sem_fit_table_FU2 <- data.frame(
+  Index = c("Chi-square", "df", "p", "CFI", "TLI", "RMSEA", "SRMR"), 
+  Value = round(fitMeasures(sem_correlation_mod_FU2, c("chisq", "df", "pvalue", "cfi", "tli", "rmsea", "srmr")), 3)
+)
+
+kable(sem_fit_table_FU2, caption = "SEM Fit Indicies FU2")
+
+sem_pe_FU2 <- parameterEstimates(sem_correlation_mod_FU2, standardized = TRUE)
+sem_loadings_FU2 <- subset(sem_pe_FU2, op == "=~")
+
+sem_loadings_table_FU2 <- data.frame(
+  Factor   = sem_loadings_FU2$lhs,
+  Subscale = sem_loadings_FU2$rhs,
+  B         = round(sem_loadings_FU2$est, 3),
+  SE        = round(sem_loadings_FU2$se, 3),
+  z         = round(sem_loadings_FU2$z, 2),
+  p         = round(sem_loadings_FU2$pvalue, 3),
+  std.all      = round(sem_loadings_FU2$std.all, 3)
+)
+
+sem_loadings_table_FU2$Factor <- labels_FU2[sem_loadings_table_FU2$Factor]
+sem_loadings_table_FU2$Subscale <- labels_FU2[sem_loadings_table_FU2$Subscale]
+
+kable(sem_loadings_table_FU2, caption = "SEM Factor Loadings")
+
+sem_corr_FU2 <- subset(sem_pe_FU2, op == "~~" & lhs != rhs)
+
+
+sem_corr_table_FU2 <- data.frame(
+  Var1 = sem_corr_FU2$lhs,
+  Var2 = sem_corr_FU2$rhs,
+  r = round(sem_corr_FU2$std.all, 3),
+  SE = round(sem_corr_FU2$se, 3), 
+  p = round(sem_corr_FU2$pvalue, 3)
+)
+
+
+sem_corr_table_FU2$Var1 <- labels_FU2[sem_corr_table_FU2$Var1]
+sem_corr_table_FU2$Var2 <- labels_FU2[sem_corr_table_FU2$Var2]
+
+kable(sem_corr_table_FU2, caption = "Paths FU2")
+
+
+
+factor_criterion_table_FU2 <- standardizedSolution(sem_correlation_mod_FU2) %>%
+  filter(op == "~~") %>%
+  bind_rows(., rename(., lhs = rhs, rhs = lhs)) %>%
+  filter(rhs %in% lavNames(sem_correlation_mod_FU2, "lv"),
+         lhs %in% setdiff(names(labels_FU2), lavNames(sem_correlation_mod_FU2, "lv"))) %>%
+  arrange(match(lhs, names(labels_FU2)), match(rhs, names(labels_FU2))) %>%
+  transmute(
+    Criterion = unname(unlist(labels_FU2)[lhs]),
+    factor = unname(unlist(labels_FU2)[rhs]),
+    r = paste0(sprintf("%.2f", est.std),
+               case_when(pvalue < .001 ~ "***",
+                         pvalue < .01  ~ "**",
+                         pvalue < .05  ~ "*",
+                         TRUE ~ ""))
+  ) %>%
+  pivot_wider(names_from = factor, values_from = r)
+
+kable(factor_criterion_table_FU2, caption = "Latent Correlation Table FU2")
 
 ```
 
@@ -267,27 +415,29 @@ Note that all "original" Autism Quotient (AQ) subscales only included items reta
 
 complete_scores_FU2 <- read.csv("complete scores FU2.csv")
 
-subscales_FU2 <- complete_scores_FU2 %>% dplyr::select(-ID, -X)
+subscales_FU2 <- complete_scores_FU2 %>% dplyr::select(-ID, -X) %>% dplyr::select(-starts_with("original"))
 
-correlation_matrix_FU2 <- corr.test(subscales_FU2, use = "pairwise", method = "pearson")
+ct <- corr.test(subscales_FU2, use = "pairwise", adjust = "none")
+p <- ct$p
+p[lower.tri(p)] <- p.adjust(p[lower.tri(p)], method = "fdr")
 
-p_matrix_FU2 <- correlation_matrix_FU2$p
-p_adj_matrix_FU2 <- matrix(NA, nrow =  ncol(subscales_FU2), ncol = ncol(subscales_FU2))
-p_adj_matrix_FU2[lower.tri(p_adj_matrix_FU2)] <- p.adjust(p_matrix_FU2[lower.tri(p_matrix_FU2)], method = "fdr")
-
-stars <- ifelse(p_adj_matrix_FU2 < .001, "***",
-         ifelse(p_adj_matrix_FU2 < .01, "**",
-         ifelse(p_adj_matrix_FU2 < .05, "*", "")))
-
-r_table <- matrix(
-  paste0(sprintf("%.2f", correlation_matrix_FU2$r), stars),
-  nrow = ncol(subscales_FU2),
-  dimnames = list(colnames(subscales_FU2), colnames(subscales_FU2))
+r_table <- ct$r
+r_table[] <- paste0(
+  sprintf("%.2f", ct$r),
+  as.character(cut(p, c(-Inf, .001, .01, .05, Inf),
+                   labels = c("***", "**", "*", ""), right = FALSE))
 )
+r_table[upper.tri(r_table)] <- ""
+diag(r_table) <- "—"
 
-r_table[upper.tri(r_table, diag = TRUE)] <- ""
-rownames(r_table) <- paste0(seq_len(nrow(r_table)), ". ", rownames(r_table))
-colnames(r_table) <- seq_len(ncol(r_table))
+# Match labels with or without the _FU2 suffix; keep the original name if unmatched
+idx <- match(sub("_FU2$", "", colnames(r_table)),
+             sub("_FU2$", "", names(labels_FU2)))
+new_names <- coalesce(unname(unlist(labels_FU2))[idx], colnames(r_table))
+
+dimnames(r_table) <- list(paste0(seq_along(new_names), ". ", new_names),
+                          seq_along(new_names))
+
 
 kable(r_table, caption = "Correlation Matrix")
 ```
