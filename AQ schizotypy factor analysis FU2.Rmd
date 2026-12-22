@@ -181,7 +181,7 @@ cfa_3F_FU2_fit_table <- data.frame(
   Value = round(fitMeasures(mod_cfa_3f, c("chisq", "df", "pvalue", "cfi", "tli",
                                    "rmsea", "srmr")), 3)
 )
-kable(cfa_3F_FU2_fit_table, caption = "CFA Fit Indicie FU2")
+kable(cfa_3F_FU2_fit_table, caption = "CFA Fit Indicies FU2")
 
 cfa_3F_FU2_loadings <- standardizedSolution(mod_cfa_3f)
 cfa_3F_FU2_loadings <- subset(cfa_3F_FU2_loadings, op == "=~")
@@ -337,7 +337,7 @@ sem_loadings_table_FU2 <- data.frame(
 sem_loadings_table_FU2$Factor <- labels_FU2[sem_loadings_table_FU2$Factor]
 sem_loadings_table_FU2$Subscale <- labels_FU2[sem_loadings_table_FU2$Subscale]
 
-kable(sem_loadings_table_FU2, caption = "SEM Factor Loadings")
+kable(sem_loadings_table_FU2, caption = "SEM Factor Loadings FU2")
 
 sem_corr_FU2 <- subset(sem_pe_FU2, op == "~~" & lhs != rhs)
 
@@ -354,7 +354,7 @@ sem_corr_table_FU2 <- data.frame(
 sem_corr_table_FU2$Var1 <- labels_FU2[sem_corr_table_FU2$Var1]
 sem_corr_table_FU2$Var2 <- labels_FU2[sem_corr_table_FU2$Var2]
 
-kable(sem_corr_table_FU2, caption = "Paths FU2")
+kable(sem_corr_table_FU2, caption = "SEM Paths FU2")
 
 
 
@@ -375,7 +375,7 @@ factor_criterion_table_FU2 <- standardizedSolution(sem_correlation_mod_FU2) %>%
   ) %>%
   pivot_wider(names_from = factor, values_from = r)
 
-kable(factor_criterion_table_FU2, caption = "Latent Correlation Table FU2")
+kable(factor_criterion_table_FU2, caption = "SEM Latent Correlation Table FU2")
 
 ```
 
@@ -430,7 +430,6 @@ r_table[] <- paste0(
 r_table[upper.tri(r_table)] <- ""
 diag(r_table) <- "—"
 
-# Match labels with or without the _FU2 suffix; keep the original name if unmatched
 idx <- match(sub("_FU2$", "", colnames(r_table)),
              sub("_FU2$", "", names(labels_FU2)))
 new_names <- coalesce(unname(unlist(labels_FU2))[idx], colnames(r_table))
@@ -439,6 +438,6 @@ dimnames(r_table) <- list(paste0(seq_along(new_names), ". ", new_names),
                           seq_along(new_names))
 
 
-kable(r_table, caption = "Correlation Matrix")
+kable(r_table, caption = "Correlation Matrix FU2")
 ```
 

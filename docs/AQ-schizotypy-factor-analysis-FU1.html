@@ -400,10 +400,59 @@ number="1">
 Factor Analysis FU1</h1>
 <p>These are the actual factor analyses we are most interested in.</p>
 <pre class="r"><code>library(dplyr)
+library(tidyr)
 library(psych)
 library(paran)
 library(lavaan)
-library(knitr)</code></pre>
+library(knitr)
+library(purrr)
+library(tibble)
+library(kableExtra)</code></pre>
+<pre><code>## Warning: package &#39;kableExtra&#39; was built under R version 4.6.2</code></pre>
+<pre><code>## 
+## Attaching package: &#39;kableExtra&#39;</code></pre>
+<pre><code>## The following object is masked from &#39;package:dplyr&#39;:
+## 
+##     group_rows</code></pre>
+<pre class="r"><code>library(gt)</code></pre>
+<pre><code>## Warning: package &#39;gt&#39; was built under R version 4.6.2</code></pre>
+<pre class="r"><code>##labeling for tables
+labels &lt;- c(
+  aberrant_salience = &quot;Aberrant Salience&quot;,
+  Asociality = &quot;Asociality&quot;,
+  asociality = &quot;Asociality&quot;,
+  Concrete_thinking = &quot;Concrete Thinking&quot;, 
+  non_divergent_thinking = &quot;Non-Divergent Thinking&quot;,
+  original_AQ_social_anhedonia = &quot;Org AQ Social Anhedonia&quot;, 
+  original_AQ_pattern = &quot;Org AQ Patterns&quot;,
+  original_AQ_social_cognition = &quot;Org AQ Social Cogntition&quot;,
+  original_AQ_social_discourse = &quot;Org AQ Social Discourse Convention&quot;,
+  original_AQ_imagination = &quot;Org AQ Imagination Ability&quot;,
+  new_AQ_social_anhedonia = &quot;AQ Social Anhedonia&quot;,
+  new_AQ_pattern = &quot;AQ Patterns&quot;,
+  new_AQ_social_cogition = &quot;AQ Social Cognition&quot;,
+  new_AQ_social_discourse = &quot;AQ Social Discourse Convention&quot;,
+  new_AQ_imagination = &quot;AQ Imagination Ability&quot;,
+  wss_magical_ideation_scores = &quot;WSS Magical Ideation&quot;,
+  wss_perceptual_aberration_score = &quot;WSS Perceptual Abberation&quot;,
+  spq_idea_of_reference = &quot;SPQ Ideas of Reference&quot;, 
+  spq_suspiciousness = &quot;SPQ Suspisciousness&quot;,
+  spq_magical_thinking = &quot;SPQ Magical Thinking&quot;,
+  spq_unusual_perception = &quot;SPQ Unusual Perceptual Experiences&quot;,
+  wss_social_anhedonia_score = &quot;WSS Social Anhedonia&quot;,
+  wss_physical_anhedonia_score = &quot;WSS Physical Anhedonia&quot;,
+  spq_no_close_friends = &quot;SPQ No Close Friends&quot;,
+  spq_constricted_affect = &quot;SPQ Constricted Affect&quot;,
+  spq_social_anxiety = &quot;SPQ Social Anxiety&quot;,
+  MSS = &quot;MSS Disorganized&quot;,
+  spq_eccentric_behavior = &quot;SPQ Eccentric Behavior&quot;,
+  spq_odd_speech = &quot;SPQ Odd Speech&quot;,
+  visual_score = &quot;SeSS Visual Sensitvity&quot;,
+  auditory_score = &quot;SeSS Auditory Sensitivity&quot;,
+  somatosensory_score = &quot;SeSS Somatosensory Sensitivity&quot;,
+  SeSS = &quot;SeSS Overall Sensitivity&quot;,
+  ASI_score = &quot;ASI Increased Significance&quot;  
+)</code></pre>
 <pre class="r"><code>data = read.csv(&quot;complete scores winsorzied.csv&quot;)</code></pre>
 <div id="replicating-analyses-from-chirica-et-al.-2024"
 class="section level2" number="1.1">
@@ -436,7 +485,7 @@ Analyses and Principal Axis Factoring</h3>
 ## ──────────────────────────────────────────────────
 ## Criterion: retain adjusted eigenvalues &gt; 1.
 ## (4 components retained)</code></pre>
-<p><img src="AQ-schizotypy-factor-analysis-FU1_files/figure-html/unnamed-chunk-4-1.png" alt="" width="672" /></p>
+<p><img src="AQ-schizotypy-factor-analysis-FU1_files/figure-html/unnamed-chunk-5-1.png" alt="" width="672" /></p>
 <p>Parallel analysis above suggests four factors, but we will run three
 factors with the original model using maximum likelihood.</p>
 <div id="factor-efa" class="section level4" number="1.1.1.1">
@@ -517,7 +566,7 @@ Analyses and Principal Axis Factoring</h3>
 ## ──────────────────────────────────────────────────
 ## Criterion: retain adjusted eigenvalues &gt; 1.
 ## (4 components retained)</code></pre>
-<p><img src="AQ-schizotypy-factor-analysis-FU1_files/figure-html/unnamed-chunk-8-1.png" alt="" width="672" /></p>
+<p><img src="AQ-schizotypy-factor-analysis-FU1_files/figure-html/unnamed-chunk-9-1.png" alt="" width="672" /></p>
 <p>Parallel analysis suggests 4 factors, but we will use 3 using
 Principal Access Factoring</p>
 <div id="factor-paf" class="section level4" number="1.2.1.1">
@@ -613,7 +662,7 @@ Analyses and Principal Axis Factoring</h3>
 ## ──────────────────────────────────────────────────
 ## Criterion: retain adjusted eigenvalues &gt; 1.
 ## (4 components retained)</code></pre>
-<p><img src="AQ-schizotypy-factor-analysis-FU1_files/figure-html/unnamed-chunk-13-1.png" alt="" width="672" /></p>
+<p><img src="AQ-schizotypy-factor-analysis-FU1_files/figure-html/unnamed-chunk-14-1.png" alt="" width="672" /></p>
 <p>Parallel analysis suggests four factors, but we will start with
 running 3 factors</p>
 <div id="factor-paf-2" class="section level4" number="1.3.1.1">
@@ -685,12 +734,14 @@ Analyses</h2>
 <div id="original-chirica-cfa" class="section level3" number="1.4.1">
 <h3><span class="header-section-number">1.4.1</span> Original Chirica
 CFA</h3>
+<p>This CFA is replicated based on Chirica’s findings; they exclude MSS
+disorganized and use only selected items from the AQ.</p>
 <pre class="r"><code>cfa_original = &quot;
 aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + spq_odd_speech + original_AQ_social_discourse + wss_perceptual_aberration_score + original_AQ_pattern + spq_eccentric_behavior
 
 Asociality =~ original_AQ_social_anhedonia + spq_no_close_friends + spq_social_anxiety + spq_constricted_affect + wss_social_anhedonia_score
 
-non_divergent_thinking =~ original_AQ_imagination + wss_physical_anhedonia_score + original_AQ_social_cognition
+Concrete_thinking =~ original_AQ_imagination + wss_physical_anhedonia_score + original_AQ_social_cognition
 &quot;
 
 mod_replication = cfa(cfa_original, data)
@@ -759,58 +810,36 @@ summary(mod_replication,fit.measures=T,standardized=TRUE)</code></pre>
 ##   Information saturated (h1) model          Structured
 ## 
 ## Latent Variables:
-##                             Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv
-##   aberrant_salience =~                                                  
-##     wss_mgcl_dtn_s             1.000                               0.134
-##     spq_nsl_prcptn             4.875    0.328   14.864    0.000    0.652
-##     spq_mgcl_thnkn             2.814    0.268   10.508    0.000    0.376
-##     spq_suspicsnss             5.162    0.372   13.885    0.000    0.690
-##     spq_id_f_rfrnc             5.618    0.397   14.155    0.000    0.751
-##     spq_odd_speech             4.226    0.377   11.203    0.000    0.565
-##     orgnl_AQ_scl_d             2.835    0.304    9.332    0.000    0.379
-##     wss_prcptl_br_             0.781    0.062   12.609    0.000    0.104
-##     orgnl_AQ_pttrn             2.012    0.268    7.510    0.000    0.269
-##     spq_ccntrc_bhv             5.078    0.374   13.574    0.000    0.679
-##   Asociality =~                                                         
-##     orgnl_AQ_scl_n             1.000                               0.444
-##     spq_n_cls_frnd             1.951    0.155   12.571    0.000    0.866
-##     spq_socil_nxty             1.326    0.133    9.969    0.000    0.589
-##     spq_cnstrctd_f             1.384    0.119   11.586    0.000    0.614
-##     wss_scl_nhdn_s             0.264    0.023   11.292    0.000    0.117
-##   non_divergent_thinking =~                                             
-##     orgnl_AQ_mgntn             1.000                               0.215
-##     wss_physcl_nh_             0.165    0.046    3.615    0.000    0.035
-##     orgnl_AQ_scl_c             2.115    0.531    3.980    0.000    0.454
-##   Std.all
-##          
-##     0.715
-##     0.772
-##     0.543
-##     0.720
-##     0.734
-##     0.579
-##     0.482
-##     0.652
-##     0.387
-##     0.703
-##          
-##     0.614
-##     0.829
-##     0.589
-##     0.722
-##     0.696
-##          
-##     0.337
-##     0.293
-##     0.711
+##                        Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
+##   aberrant_salience =~                                                      
+##     wss_mgcl_dtn_s        1.000                               0.134    0.715
+##     spq_nsl_prcptn        4.875    0.328   14.864    0.000    0.652    0.772
+##     spq_mgcl_thnkn        2.814    0.268   10.508    0.000    0.376    0.543
+##     spq_suspicsnss        5.162    0.372   13.885    0.000    0.690    0.720
+##     spq_id_f_rfrnc        5.618    0.397   14.155    0.000    0.751    0.734
+##     spq_odd_speech        4.226    0.377   11.203    0.000    0.565    0.579
+##     orgnl_AQ_scl_d        2.835    0.304    9.332    0.000    0.379    0.482
+##     wss_prcptl_br_        0.781    0.062   12.609    0.000    0.104    0.652
+##     orgnl_AQ_pttrn        2.012    0.268    7.510    0.000    0.269    0.387
+##     spq_ccntrc_bhv        5.078    0.374   13.574    0.000    0.679    0.703
+##   Asociality =~                                                             
+##     orgnl_AQ_scl_n        1.000                               0.444    0.614
+##     spq_n_cls_frnd        1.951    0.155   12.571    0.000    0.866    0.829
+##     spq_socil_nxty        1.326    0.133    9.969    0.000    0.589    0.589
+##     spq_cnstrctd_f        1.384    0.119   11.586    0.000    0.614    0.722
+##     wss_scl_nhdn_s        0.264    0.023   11.292    0.000    0.117    0.696
+##   Concrete_thinking =~                                                      
+##     orgnl_AQ_mgntn        1.000                               0.215    0.337
+##     wss_physcl_nh_        0.165    0.046    3.615    0.000    0.035    0.293
+##     orgnl_AQ_scl_c        2.115    0.531    3.980    0.000    0.454    0.711
 ## 
 ## Covariances:
 ##                        Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
 ##   aberrant_salience ~~                                                      
 ##     Asociality            0.037    0.005    7.667    0.000    0.625    0.625
-##     nn_dvrgnt_thnk        0.010    0.003    3.279    0.001    0.342    0.342
+##     Concret_thnkng        0.010    0.003    3.279    0.001    0.342    0.342
 ##   Asociality ~~                                                             
-##     nn_dvrgnt_thnk        0.049    0.013    3.708    0.000    0.517    0.517
+##     Concret_thnkng        0.049    0.013    3.708    0.000    0.517    0.517
 ## 
 ## Variances:
 ##                    Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
@@ -834,7 +863,7 @@ summary(mod_replication,fit.measures=T,standardized=TRUE)</code></pre>
 ##    .orgnl_AQ_scl_c    0.202    0.048    4.215    0.000    0.202    0.494
 ##     aberrant_salnc    0.018    0.002    8.123    0.000    1.000    1.000
 ##     Asociality        0.197    0.030    6.525    0.000    1.000    1.000
-##     nn_dvrgnt_thnk    0.046    0.018    2.616    0.009    1.000    1.000</code></pre>
+##     Concret_thnkng    0.046    0.018    2.616    0.009    1.000    1.000</code></pre>
 <pre class="r"><code>mod_replication</code></pre>
 <pre><code>## lavaan 0.7-3 ended normally after 85 iterations
 ## 
@@ -854,77 +883,324 @@ summary(mod_replication,fit.measures=T,standardized=TRUE)</code></pre>
 ##   Test statistic                               918.487
 ##   Degrees of freedom                               132
 ##   P-value (Chi-square)                           0.000</code></pre>
+<pre class="r"><code>cfa_original_fit_table &lt;- data.frame(
+  Index = c(&quot;Chi-square&quot;, &quot;df&quot;, &quot;p&quot;, &quot;CFI&quot;, &quot;TLI&quot;, &quot;RMSEA&quot;, &quot;SRMR&quot;), 
+  Value = round(fitMeasures(mod_replication, c(&quot;chisq&quot;, &quot;df&quot;, &quot;pvalue&quot;, &quot;cfi&quot;, &quot;tli&quot;,
+                                   &quot;rmsea&quot;, &quot;srmr&quot;)), 3)
+)
+
+kable(cfa_original_fit_table, caption = &quot;Fit Indicies FU1 - Chirica Replication&quot;)</code></pre>
+<table>
+<caption>Fit Indicies FU1 - Chirica Replication</caption>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="left">Index</th>
+<th align="right">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">chisq</td>
+<td align="left">Chi-square</td>
+<td align="right">833.883</td>
+</tr>
+<tr class="even">
+<td align="left">df</td>
+<td align="left">df</td>
+<td align="right">132.000</td>
+</tr>
+<tr class="odd">
+<td align="left">pvalue</td>
+<td align="left">p</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">cfi</td>
+<td align="left">CFI</td>
+<td align="right">0.768</td>
+</tr>
+<tr class="odd">
+<td align="left">tli</td>
+<td align="left">TLI</td>
+<td align="right">0.731</td>
+</tr>
+<tr class="even">
+<td align="left">rmsea</td>
+<td align="left">RMSEA</td>
+<td align="right">0.112</td>
+</tr>
+<tr class="odd">
+<td align="left">srmr</td>
+<td align="left">SRMR</td>
+<td align="right">0.084</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>cfa_original_loadings &lt;- standardizedSolution(mod_replication)
+cfa_original_loadings &lt;- subset(cfa_original_loadings, op == &quot;=~&quot;)
+
+cfa_original_loadings_table &lt;- data.frame(
+  Factor = cfa_original_loadings$lhs,
+  Subscale = cfa_original_loadings$rhs,
+  Std_Loading = round(cfa_original_loadings$est.std, 3), 
+  SE = round(cfa_original_loadings$se, 3), 
+  z = round(cfa_original_loadings$z, 2), 
+  p = round(cfa_original_loadings$pvalue, 3)
+)
+
+cfa_original_loadings_table$Factor &lt;- labels[cfa_original_loadings_table$Factor]
+cfa_original_loadings_table$Subscale &lt;- labels[cfa_original_loadings_table$Subscale]
+
+kable(cfa_original_loadings_table, caption = &quot;Factor Loadings FU1 - Chirica Replication&quot;)</code></pre>
+<table style="width:100%;">
+<caption>Factor Loadings FU1 - Chirica Replication</caption>
+<colgroup>
+<col width="22%" />
+<col width="43%" />
+<col width="15%" />
+<col width="7%" />
+<col width="7%" />
+<col width="3%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Factor</th>
+<th align="left">Subscale</th>
+<th align="right">Std_Loading</th>
+<th align="right">SE</th>
+<th align="right">z</th>
+<th align="right">p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">WSS Magical Ideation</td>
+<td align="right">0.715</td>
+<td align="right">0.027</td>
+<td align="right">26.31</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Unusual Perceptual Experiences</td>
+<td align="right">0.772</td>
+<td align="right">0.023</td>
+<td align="right">33.21</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Magical Thinking</td>
+<td align="right">0.543</td>
+<td align="right">0.037</td>
+<td align="right">14.53</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Suspisciousness</td>
+<td align="right">0.720</td>
+<td align="right">0.027</td>
+<td align="right">26.83</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Ideas of Reference</td>
+<td align="right">0.734</td>
+<td align="right">0.026</td>
+<td align="right">28.38</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Odd Speech</td>
+<td align="right">0.579</td>
+<td align="right">0.035</td>
+<td align="right">16.34</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">Org AQ Social Discourse Convention</td>
+<td align="right">0.482</td>
+<td align="right">0.040</td>
+<td align="right">11.94</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">WSS Perceptual Abberation</td>
+<td align="right">0.652</td>
+<td align="right">0.031</td>
+<td align="right">20.95</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">Org AQ Patterns</td>
+<td align="right">0.387</td>
+<td align="right">0.044</td>
+<td align="right">8.75</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Eccentric Behavior</td>
+<td align="right">0.703</td>
+<td align="right">0.028</td>
+<td align="right">25.19</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">Org AQ Social Anhedonia</td>
+<td align="right">0.614</td>
+<td align="right">0.035</td>
+<td align="right">17.65</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">SPQ No Close Friends</td>
+<td align="right">0.829</td>
+<td align="right">0.022</td>
+<td align="right">37.34</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">SPQ Social Anxiety</td>
+<td align="right">0.589</td>
+<td align="right">0.036</td>
+<td align="right">16.29</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">SPQ Constricted Affect</td>
+<td align="right">0.722</td>
+<td align="right">0.028</td>
+<td align="right">25.40</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">WSS Social Anhedonia</td>
+<td align="right">0.696</td>
+<td align="right">0.030</td>
+<td align="right">23.18</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">Concrete Thinking</td>
+<td align="left">Org AQ Imagination Ability</td>
+<td align="right">0.337</td>
+<td align="right">0.061</td>
+<td align="right">5.48</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">Concrete Thinking</td>
+<td align="left">WSS Physical Anhedonia</td>
+<td align="right">0.293</td>
+<td align="right">0.061</td>
+<td align="right">4.78</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">Concrete Thinking</td>
+<td align="left">Org AQ Social Cogntition</td>
+<td align="right">0.711</td>
+<td align="right">0.083</td>
+<td align="right">8.62</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
 </div>
-<div id="cfa-excluding-mss-disorganized" class="section level3"
-number="1.4.2">
-<h3><span class="header-section-number">1.4.2</span> CFA EXCLUDING MSS
-Disorganized</h3>
-<pre class="r"><code>cfa_excluding_mss = &quot;
-aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + spq_odd_speech + new_AQ_social_discourse + wss_perceptual_aberration_score + new_AQ_pattern + spq_eccentric_behavior
+<div id="factor-cfa" class="section level3" number="1.4.2">
+<h3><span class="header-section-number">1.4.2</span> 3-Factor CFA</h3>
+<p>This CFA was created following the recommended factor loadings from
+the EFA and PAF results. These results largely map on to loadings from
+FU2, but diverge in that AQ Imagination Ability and AQ Social Cognition
+load on to the Asociality factor rather than the Non-Divergent Thinking
+Factor.</p>
+<p>This factor structure diverges from Chirica’s in several ways: 1. SPQ
+Odd Speech, SPQ Eccentric Behavior, and AQ Social Discourse Convention
+migrated from Factor 1 (Chirica’s Aberrant Salience) to Factor 3 (FU1
+Non-Divergent Thinking) 2. AQ Imagination Ability and AQ Social
+Cognition migrated from Factor 3 (Chirica’s Concrete Thinking) to Factor
+2 (FU1’s Asociality) 3. AQ Social Discourse Convention was the only
+subscale retained in Factor 3;</p>
+<pre class="r"><code>cfa_3F_FU1 = &quot;
+aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + wss_perceptual_aberration_score + new_AQ_pattern
 
-Asociality =~ new_AQ_social_anhedonia + spq_no_close_friends + spq_social_anxiety + spq_constricted_affect + wss_social_anhedonia_score
+Asociality =~ new_AQ_social_anhedonia + wss_physical_anhedonia_score + spq_no_close_friends + spq_constricted_affect + wss_social_anhedonia_score + new_AQ_imagination + new_AQ_social_cogition 
 
-non_divergent_thinking =~ new_AQ_imagination + wss_physical_anhedonia_score + new_AQ_social_cogition
+non_divergent_thinking =~  new_AQ_social_discourse + spq_social_anxiety + spq_eccentric_behavior + spq_odd_speech + MSS
 &quot;
 
-mod_excluding_MSS = cfa(cfa_excluding_mss, data)
-summary(mod_excluding_MSS,fit.measures=T,standardized=TRUE)</code></pre>
-<pre><code>## lavaan 0.7-3 ended normally after 101 iterations
+mod_3F_FU1 = cfa(cfa_3F_FU1, data)
+summary(mod_3F_FU1, fit.measures=T,standardized=TRUE)</code></pre>
+<pre><code>## lavaan 0.7-3 ended normally after 87 iterations
 ## 
 ##   Estimator                                         ML
 ##   Optimization method                           NLMINB
-##   Number of model parameters                        39
+##   Number of model parameters                        41
 ## 
 ##   Number of observations                           422
 ## 
 ## Model Test User Model:
 ##                                                       
-##   Test statistic                               931.402
-##   Degrees of freedom                               132
+##   Test statistic                               848.637
+##   Degrees of freedom                               149
 ##   P-value (Chi-square)                           0.000
 ##                                                       
 ##   Browne&#39;s residual (NT model-based) test             
-##   Test statistic                              1040.620
-##   Degrees of freedom                               132
+##   Test statistic                               911.146
+##   Degrees of freedom                               149
 ##   P-value (Chi-square)                           0.000
 ## 
 ## Model Test Baseline Model:
 ## 
-##   Test statistic                              3328.463
-##   Degrees of freedom                               153
+##   Test statistic                              3545.995
+##   Degrees of freedom                               171
 ##   P-value                                        0.000
 ## 
 ## User Model versus Baseline Model:
 ## 
-##   Comparative Fit Index (CFI)                    0.748
-##   Tucker-Lewis Index (TLI)                       0.708
+##   Comparative Fit Index (CFI)                    0.793
+##   Tucker-Lewis Index (TLI)                       0.762
 ## 
 ## Loglikelihood and Information Criteria:
 ## 
-##   Loglikelihood user model (H0)              -5274.871
-##   Loglikelihood unrestricted model (H1)      -4809.170
+##   Loglikelihood user model (H0)              -5179.857
+##   Loglikelihood unrestricted model (H1)      -4755.538
 ##                                                       
-##   Akaike (AIC)                               10627.742
-##   Bayesian (BIC)                             10785.497
-##   Sample-size adjusted Bayesian (SABIC)      10661.738
+##   Akaike (AIC)                               10441.713
+##   Bayesian (BIC)                             10607.558
+##   Sample-size adjusted Bayesian (SABIC)      10477.452
 ## 
 ## Root Mean Square Error of Approximation:
 ## 
-##   RMSEA                                          0.120
-##   90 Percent confidence interval - lower         0.113
-##   90 Percent confidence interval - upper         0.127
+##   RMSEA                                          0.105
+##   90 Percent confidence interval - lower         0.099
+##   90 Percent confidence interval - upper         0.112
 ##   P-value H_0: RMSEA &lt;= 0.050                    0.000
 ##   P-value H_0: RMSEA &gt;= 0.080                    1.000
 ## 
 ## Standardized Root Mean Square Residual:
 ## 
-##   SRMR                                           0.091
+##   SRMR                                           0.084
 ## 
 ## Goodness of Fit Index:
 ## 
-##   Goodness of Fit Index (GFI)                    0.807
-##   90 Percent confidence interval - lower         0.789
-##   90 Percent confidence interval - upper         0.824
+##   Goodness of Fit Index (GFI)                    0.840
+##   90 Percent confidence interval - lower         0.823
+##   90 Percent confidence interval - upper         0.857
 ## 
 ## Parameter Estimates:
 ## 
@@ -935,93 +1211,1138 @@ summary(mod_excluding_MSS,fit.measures=T,standardized=TRUE)</code></pre>
 ## Latent Variables:
 ##                             Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv
 ##   aberrant_salience =~                                                  
-##     wss_mgcl_dtn_s             1.000                               0.132
-##     spq_nsl_prcptn             4.924    0.338   14.574    0.000    0.649
-##     spq_mgcl_thnkn             2.775    0.274   10.145    0.000    0.366
-##     spq_suspicsnss             5.229    0.382   13.677    0.000    0.689
-##     spq_id_f_rfrnc             5.683    0.408   13.915    0.000    0.749
-##     spq_odd_speech             4.383    0.386   11.344    0.000    0.578
-##     nw_AQ_scl_dscr             2.887    0.275   10.493    0.000    0.380
-##     wss_prcptl_br_             0.786    0.064   12.361    0.000    0.103
-##     new_AQ_pattern             2.132    0.273    7.823    0.000    0.281
-##     spq_ccntrc_bhv             5.252    0.385   13.645    0.000    0.692
+##     wss_mgcl_dtn_s             1.000                               0.141
+##     spq_nsl_prcptn             4.673    0.296   15.804    0.000    0.660
+##     spq_mgcl_thnkn             2.843    0.247   11.497    0.000    0.402
+##     spq_suspicsnss             4.846    0.338   14.351    0.000    0.684
+##     spq_id_f_rfrnc             5.220    0.360   14.495    0.000    0.737
+##     wss_prcptl_br_             0.777    0.057   13.740    0.000    0.110
+##     new_AQ_pattern             1.943    0.251    7.736    0.000    0.274
 ##   Asociality =~                                                         
-##     nw_AQ_scl_nhdn             1.000                               0.448
-##     spq_n_cls_frnd             1.923    0.152   12.639    0.000    0.860
-##     spq_socil_nxty             1.330    0.132   10.110    0.000    0.595
-##     spq_cnstrctd_f             1.370    0.118   11.654    0.000    0.613
-##     wss_scl_nhdn_s             0.262    0.023   11.371    0.000    0.117
+##     nw_AQ_scl_nhdn             1.000                               0.447
+##     wss_physcl_nh_             0.068    0.015    4.677    0.000    0.030
+##     spq_n_cls_frnd             1.926    0.154   12.503    0.000    0.862
+##     spq_cnstrctd_f             1.344    0.118   11.407    0.000    0.601
+##     wss_scl_nhdn_s             0.273    0.024   11.613    0.000    0.122
+##     new_AQ_imagntn             0.155    0.071    2.182    0.029    0.069
+##     nw_AQ_scl_cgtn             0.577    0.076    7.588    0.000    0.258
 ##   non_divergent_thinking =~                                             
-##     new_AQ_imagntn             1.000                               0.179
-##     wss_physcl_nh_             0.177    0.049    3.579    0.000    0.032
-##     nw_AQ_scl_cgtn             2.809    0.773    3.636    0.000    0.504
+##     nw_AQ_scl_dscr             1.000                               0.480
+##     spq_socil_nxty             1.236    0.114   10.893    0.000    0.593
+##     spq_ccntrc_bhv             1.601    0.114   14.035    0.000    0.768
+##     spq_odd_speech             1.494    0.113   13.165    0.000    0.717
+##     MSS                        0.376    0.032   11.898    0.000    0.180
 ##   Std.all
 ##          
-##     0.704
-##     0.769
-##     0.528
-##     0.719
-##     0.732
-##     0.592
-##     0.546
-##     0.646
-##     0.405
-##     0.717
+##     0.755
+##     0.782
+##     0.579
+##     0.714
+##     0.721
+##     0.685
+##     0.396
 ##          
 ##     0.619
-##     0.824
-##     0.596
-##     0.721
-##     0.696
+##     0.252
+##     0.825
+##     0.706
+##     0.725
+##     0.116
+##     0.426
 ##          
-##     0.299
-##     0.263
-##     0.833
+##     0.689
+##     0.594
+##     0.796
+##     0.734
+##     0.654
 ## 
 ## Covariances:
 ##                        Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
 ##   aberrant_salience ~~                                                      
-##     Asociality            0.037    0.005    7.714    0.000    0.634    0.634
-##     nn_dvrgnt_thnk        0.008    0.003    3.129    0.002    0.354    0.354
+##     Asociality            0.035    0.005    7.323    0.000    0.560    0.560
+##     nn_dvrgnt_thnk        0.049    0.006    8.783    0.000    0.725    0.725
 ##   Asociality ~~                                                             
-##     nn_dvrgnt_thnk        0.040    0.012    3.334    0.001    0.496    0.496
+##     nn_dvrgnt_thnk        0.131    0.018    7.395    0.000    0.611    0.611
 ## 
 ## Variances:
 ##                    Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
-##    .wss_mgcl_dtn_s    0.018    0.001   12.830    0.000    0.018    0.504
-##    .spq_nsl_prcptn    0.291    0.024   12.030    0.000    0.291    0.409
-##    .spq_mgcl_thnkn    0.347    0.025   13.864    0.000    0.347    0.722
-##    .spq_suspicsnss    0.445    0.035   12.686    0.000    0.445    0.484
-##    .spq_id_f_rfrnc    0.486    0.039   12.538    0.000    0.486    0.465
-##    .spq_odd_speech    0.619    0.046   13.601    0.000    0.619    0.650
-##    .nw_AQ_scl_dscr    0.341    0.025   13.797    0.000    0.341    0.702
-##    .wss_prcptl_br_    0.015    0.001   13.291    0.000    0.015    0.582
-##    .new_AQ_pattern    0.402    0.028   14.190    0.000    0.402    0.836
-##    .spq_ccntrc_bhv    0.453    0.036   12.705    0.000    0.453    0.486
-##    .nw_AQ_scl_nhdn    0.322    0.025   13.003    0.000    0.322    0.617
-##    .spq_n_cls_frnd    0.351    0.038    9.300    0.000    0.351    0.322
-##    .spq_socil_nxty    0.644    0.049   13.179    0.000    0.644    0.645
-##    .spq_cnstrctd_f    0.348    0.029   11.832    0.000    0.348    0.480
-##    .wss_scl_nhdn_s    0.015    0.001   12.196    0.000    0.015    0.515
-##    .new_AQ_imagntn    0.329    0.024   13.625    0.000    0.329    0.911
-##    .wss_physcl_nh_    0.014    0.001   13.908    0.000    0.014    0.931
-##    .nw_AQ_scl_cgtn    0.112    0.059    1.894    0.058    0.112    0.307
-##     aberrant_salnc    0.017    0.002    7.968    0.000    1.000    1.000
-##     Asociality        0.200    0.030    6.588    0.000    1.000    1.000
-##     nn_dvrgnt_thnk    0.032    0.013    2.433    0.015    1.000    1.000</code></pre>
+##    .wss_mgcl_dtn_s    0.015    0.001   11.925    0.000    0.015    0.430
+##    .spq_nsl_prcptn    0.277    0.024   11.431    0.000    0.277    0.388
+##    .spq_mgcl_thnkn    0.319    0.024   13.544    0.000    0.319    0.664
+##    .spq_suspicsnss    0.451    0.036   12.493    0.000    0.451    0.491
+##    .spq_id_f_rfrnc    0.503    0.041   12.412    0.000    0.503    0.481
+##    .wss_prcptl_br_    0.014    0.001   12.797    0.000    0.014    0.530
+##    .new_AQ_pattern    0.406    0.029   14.167    0.000    0.406    0.844
+##    .nw_AQ_scl_nhdn    0.323    0.025   12.913    0.000    0.323    0.617
+##    .wss_physcl_nh_    0.014    0.001   14.353    0.000    0.014    0.936
+##    .spq_n_cls_frnd    0.349    0.039    8.939    0.000    0.349    0.320
+##    .spq_cnstrctd_f    0.363    0.030   11.894    0.000    0.363    0.501
+##    .wss_scl_nhdn_s    0.013    0.001   11.581    0.000    0.013    0.474
+##    .new_AQ_imagntn    0.356    0.025   14.491    0.000    0.356    0.987
+##    .nw_AQ_scl_cgtn    0.300    0.021   13.958    0.000    0.300    0.818
+##    .nw_AQ_scl_dscr    0.255    0.021   12.375    0.000    0.255    0.526
+##    .spq_socil_nxty    0.647    0.049   13.239    0.000    0.647    0.648
+##    .spq_ccntrc_bhv    0.342    0.033   10.380    0.000    0.342    0.367
+##    .spq_odd_speech    0.439    0.037   11.720    0.000    0.439    0.461
+##    .MSS               0.044    0.003   12.749    0.000    0.044    0.572
+##     aberrant_salnc    0.020    0.002    8.705    0.000    1.000    1.000
+##     Asociality        0.200    0.031    6.553    0.000    1.000    1.000
+##     nn_dvrgnt_thnk    0.230    0.030    7.570    0.000    1.000    1.000</code></pre>
+<pre class="r"><code>cfa_3F_FU1_fit_table &lt;- data.frame(
+  Index = c(&quot;Chi-square&quot;, &quot;df&quot;, &quot;p&quot;, &quot;CFI&quot;, &quot;TLI&quot;, &quot;RMSEA&quot;, &quot;SRMR&quot;), 
+  Value = round(fitMeasures(mod_3F_FU1, c(&quot;chisq&quot;, &quot;df&quot;, &quot;pvalue&quot;, &quot;cfi&quot;, &quot;tli&quot;,
+                                   &quot;rmsea&quot;, &quot;srmr&quot;)), 3)
+)
+kable(cfa_3F_FU1_fit_table, caption = &quot;CFA Fit Indicies FU1&quot;)</code></pre>
+<table>
+<caption>CFA Fit Indicies FU1</caption>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="left">Index</th>
+<th align="right">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">chisq</td>
+<td align="left">Chi-square</td>
+<td align="right">848.637</td>
+</tr>
+<tr class="even">
+<td align="left">df</td>
+<td align="left">df</td>
+<td align="right">149.000</td>
+</tr>
+<tr class="odd">
+<td align="left">pvalue</td>
+<td align="left">p</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">cfi</td>
+<td align="left">CFI</td>
+<td align="right">0.793</td>
+</tr>
+<tr class="odd">
+<td align="left">tli</td>
+<td align="left">TLI</td>
+<td align="right">0.762</td>
+</tr>
+<tr class="even">
+<td align="left">rmsea</td>
+<td align="left">RMSEA</td>
+<td align="right">0.105</td>
+</tr>
+<tr class="odd">
+<td align="left">srmr</td>
+<td align="left">SRMR</td>
+<td align="right">0.084</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>cfa_3F_FU1_loadings &lt;- standardizedSolution(mod_3F_FU1)
+cfa_3F_FU1_loadings &lt;- subset(cfa_3F_FU1_loadings, op == &quot;=~&quot;)
+
+cfa_3F_FU1_loadings_table &lt;- data.frame(
+  Factor = cfa_3F_FU1_loadings$lhs,
+  Subscale = cfa_3F_FU1_loadings$rhs,
+  Std_Loading = round(cfa_3F_FU1_loadings$est.std, 3), 
+  SE = round(cfa_3F_FU1_loadings$se, 3), 
+  z = round(cfa_3F_FU1_loadings$z, 2), 
+  p = round(cfa_3F_FU1_loadings$pvalue, 3)
+)
+
+cfa_3F_FU1_loadings_table$Factor &lt;- labels[cfa_3F_FU1_loadings_table$Factor]
+cfa_3F_FU1_loadings_table$Subscale &lt;- labels[cfa_3F_FU1_loadings_table$Subscale]
+
+kable(cfa_3F_FU1_loadings_table, caption = &quot;CFA Factor Loadings FU1&quot;)</code></pre>
+<table style="width:100%;">
+<caption>CFA Factor Loadings FU1</caption>
+<colgroup>
+<col width="26%" />
+<col width="39%" />
+<col width="13%" />
+<col width="6%" />
+<col width="6%" />
+<col width="6%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Factor</th>
+<th align="left">Subscale</th>
+<th align="right">Std_Loading</th>
+<th align="right">SE</th>
+<th align="right">z</th>
+<th align="right">p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">WSS Magical Ideation</td>
+<td align="right">0.755</td>
+<td align="right">0.025</td>
+<td align="right">30.21</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Unusual Perceptual Experiences</td>
+<td align="right">0.782</td>
+<td align="right">0.023</td>
+<td align="right">33.75</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Magical Thinking</td>
+<td align="right">0.579</td>
+<td align="right">0.036</td>
+<td align="right">16.19</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Suspisciousness</td>
+<td align="right">0.714</td>
+<td align="right">0.028</td>
+<td align="right">25.77</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Ideas of Reference</td>
+<td align="right">0.721</td>
+<td align="right">0.027</td>
+<td align="right">26.43</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">WSS Perceptual Abberation</td>
+<td align="right">0.685</td>
+<td align="right">0.030</td>
+<td align="right">23.21</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">AQ Patterns</td>
+<td align="right">0.396</td>
+<td align="right">0.044</td>
+<td align="right">8.93</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">AQ Social Anhedonia</td>
+<td align="right">0.619</td>
+<td align="right">0.035</td>
+<td align="right">17.75</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">WSS Physical Anhedonia</td>
+<td align="right">0.252</td>
+<td align="right">0.050</td>
+<td align="right">5.08</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">SPQ No Close Friends</td>
+<td align="right">0.825</td>
+<td align="right">0.023</td>
+<td align="right">35.64</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">SPQ Constricted Affect</td>
+<td align="right">0.706</td>
+<td align="right">0.030</td>
+<td align="right">23.72</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">WSS Social Anhedonia</td>
+<td align="right">0.725</td>
+<td align="right">0.029</td>
+<td align="right">25.28</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">AQ Imagination Ability</td>
+<td align="right">0.116</td>
+<td align="right">0.052</td>
+<td align="right">2.22</td>
+<td align="right">0.026</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">AQ Social Cognition</td>
+<td align="right">0.426</td>
+<td align="right">0.044</td>
+<td align="right">9.65</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">AQ Social Discourse Convention</td>
+<td align="right">0.689</td>
+<td align="right">0.030</td>
+<td align="right">22.75</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">SPQ Social Anxiety</td>
+<td align="right">0.594</td>
+<td align="right">0.036</td>
+<td align="right">16.58</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">SPQ Eccentric Behavior</td>
+<td align="right">0.796</td>
+<td align="right">0.024</td>
+<td align="right">33.62</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">SPQ Odd Speech</td>
+<td align="right">0.734</td>
+<td align="right">0.027</td>
+<td align="right">26.75</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">MSS Disorganized</td>
+<td align="right">0.654</td>
+<td align="right">0.032</td>
+<td align="right">20.22</td>
+<td align="right">0.000</td>
+</tr>
+</tbody>
+</table>
 </div>
-<div id="structural-equation-modeling" class="section level3"
-number="1.4.3">
-<h3><span class="header-section-number">1.4.3</span> Structural Equation
-Modeling</h3>
-<p>Iris left behind minimal notes for the two SEM models below and did
-not generate CFA models (which I assume would have been completed
-first?) that coincide with either of the SEM models. However, I can
-assume that the asd/sz factor structures and which subscales load on to
-these factors were derived based on loadings, communalities, and
-theoretical understanding of these constructs. Something to discuss!</p>
-<div id="new-fu1-sem" class="section level4" number="1.4.3.1">
-<h4><span class="header-section-number">1.4.3.1</span> New FU1 SEM</h4>
+<div id="factor-cfa-following-factor-structure-found-in-fu2"
+class="section level3" number="1.4.3">
+<h3><span class="header-section-number">1.4.3</span> 3-Factor CFA
+Following Factor Structure found in FU2</h3>
+<p>This model includes all scales administered in FU1</p>
+<pre class="r"><code>cfa_followingFU2 = &quot;
+aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + wss_perceptual_aberration_score + new_AQ_pattern
+
+Asociality =~ new_AQ_social_anhedonia + wss_physical_anhedonia_score + spq_no_close_friends + spq_constricted_affect + wss_social_anhedonia_score
+
+non_divergent_thinking =~ new_AQ_imagination  + new_AQ_social_cogition + new_AQ_social_discourse + spq_social_anxiety + spq_eccentric_behavior + spq_odd_speech + MSS
+&quot;
+
+mod_followingFU2 = cfa(cfa_followingFU2, data)</code></pre>
+<pre><code>## Warning: lavaan-&gt;lavaan():  
+##    the first indicator (the marker item) of the following latent variable(s) 
+##    is a poor item (low corrected item-total correlation); this may lead to 
+##    convergence problems; consider using a better indicator to set the metric, 
+##    or set bad_marker_switch = TRUE to let lavaan switch the marker 
+##    automatically (bad_marker_crit = 0 disables this check): 
+##    non_divergent_thinking (new_AQ_imagination, r = -0.03)</code></pre>
+<pre class="r"><code>summary(mod_followingFU2, fit.measures=T,standardized=TRUE)</code></pre>
+<pre><code>## lavaan 0.7-3 ended normally after 195 iterations
+## 
+##   Estimator                                         ML
+##   Optimization method                           NLMINB
+##   Number of model parameters                        41
+## 
+##   Number of observations                           422
+## 
+## Model Test User Model:
+##                                                       
+##   Test statistic                               840.172
+##   Degrees of freedom                               149
+##   P-value (Chi-square)                           0.000
+##                                                       
+##   Browne&#39;s residual (NT model-based) test             
+##   Test statistic                               935.919
+##   Degrees of freedom                               149
+##   P-value (Chi-square)                           0.000
+## 
+## Model Test Baseline Model:
+## 
+##   Test statistic                              3545.995
+##   Degrees of freedom                               171
+##   P-value                                        0.000
+## 
+## User Model versus Baseline Model:
+## 
+##   Comparative Fit Index (CFI)                    0.795
+##   Tucker-Lewis Index (TLI)                       0.765
+## 
+## Loglikelihood and Information Criteria:
+## 
+##   Loglikelihood user model (H0)              -5175.624
+##   Loglikelihood unrestricted model (H1)      -4755.538
+##                                                       
+##   Akaike (AIC)                               10433.247
+##   Bayesian (BIC)                             10599.093
+##   Sample-size adjusted Bayesian (SABIC)      10468.986
+## 
+## Root Mean Square Error of Approximation:
+## 
+##   RMSEA                                          0.105
+##   90 Percent confidence interval - lower         0.098
+##   90 Percent confidence interval - upper         0.112
+##   P-value H_0: RMSEA &lt;= 0.050                    0.000
+##   P-value H_0: RMSEA &gt;= 0.080                    1.000
+## 
+## Standardized Root Mean Square Residual:
+## 
+##   SRMR                                           0.081
+## 
+## Goodness of Fit Index:
+## 
+##   Goodness of Fit Index (GFI)                    0.836
+##   90 Percent confidence interval - lower         0.819
+##   90 Percent confidence interval - upper         0.852
+## 
+## Parameter Estimates:
+## 
+##   Standard errors                             Standard
+##   Information                                 Expected
+##   Information saturated (h1) model          Structured
+## 
+## Latent Variables:
+##                             Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv
+##   aberrant_salience =~                                                  
+##     wss_mgcl_dtn_s             1.000                               0.141
+##     spq_nsl_prcptn             4.680    0.296   15.791    0.000    0.660
+##     spq_mgcl_thnkn             2.844    0.248   11.479    0.000    0.401
+##     spq_suspicsnss             4.854    0.338   14.346    0.000    0.685
+##     spq_id_f_rfrnc             5.218    0.361   14.457    0.000    0.736
+##     wss_prcptl_br_             0.779    0.057   13.743    0.000    0.110
+##     new_AQ_pattern             1.949    0.251    7.748    0.000    0.275
+##   Asociality =~                                                         
+##     nw_AQ_scl_nhdn             1.000                               0.434
+##     wss_physcl_nh_             0.066    0.015    4.392    0.000    0.029
+##     spq_n_cls_frnd             2.029    0.167   12.162    0.000    0.880
+##     spq_cnstrctd_f             1.403    0.125   11.182    0.000    0.609
+##     wss_scl_nhdn_s             0.279    0.025   11.214    0.000    0.121
+##   non_divergent_thinking =~                                             
+##     new_AQ_imagntn             1.000                               0.033
+##     nw_AQ_scl_cgtn            -8.216    7.898   -1.040    0.298   -0.270
+##     nw_AQ_scl_dscr           -14.798   14.163   -1.045    0.296   -0.486
+##     spq_socil_nxty           -18.170   17.410   -1.044    0.297   -0.597
+##     spq_ccntrc_bhv           -23.201   22.192   -1.045    0.296   -0.762
+##     spq_odd_speech           -21.736   20.798   -1.045    0.296   -0.714
+##     MSS                       -5.498    5.264   -1.044    0.296   -0.181
+##   Std.all
+##          
+##     0.754
+##     0.782
+##     0.579
+##     0.714
+##     0.720
+##     0.686
+##     0.396
+##          
+##     0.600
+##     0.237
+##     0.843
+##     0.715
+##     0.719
+##          
+##     0.055
+##    -0.446
+##    -0.698
+##    -0.598
+##    -0.790
+##    -0.732
+##    -0.655
+## 
+## Covariances:
+##                        Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
+##   aberrant_salience ~~                                                      
+##     Asociality            0.034    0.005    7.251    0.000    0.564    0.564
+##     nn_dvrgnt_thnk       -0.003    0.003   -1.041    0.298   -0.717   -0.717
+##   Asociality ~~                                                             
+##     nn_dvrgnt_thnk       -0.009    0.008   -1.038    0.299   -0.604   -0.604
+## 
+## Variances:
+##                    Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
+##    .wss_mgcl_dtn_s    0.015    0.001   11.933    0.000    0.015    0.431
+##    .spq_nsl_prcptn    0.276    0.024   11.418    0.000    0.276    0.388
+##    .spq_mgcl_thnkn    0.320    0.024   13.545    0.000    0.320    0.665
+##    .spq_suspicsnss    0.450    0.036   12.483    0.000    0.450    0.490
+##    .spq_id_f_rfrnc    0.505    0.041   12.421    0.000    0.505    0.482
+##    .wss_prcptl_br_    0.014    0.001   12.786    0.000    0.014    0.529
+##    .new_AQ_pattern    0.406    0.029   14.164    0.000    0.406    0.843
+##    .nw_AQ_scl_nhdn    0.334    0.026   13.062    0.000    0.334    0.640
+##    .wss_physcl_nh_    0.014    0.001   14.375    0.000    0.014    0.944
+##    .spq_n_cls_frnd    0.316    0.039    8.073    0.000    0.316    0.290
+##    .spq_cnstrctd_f    0.353    0.030   11.713    0.000    0.353    0.488
+##    .wss_scl_nhdn_s    0.014    0.001   11.657    0.000    0.014    0.484
+##    .new_AQ_imagntn    0.360    0.025   14.519    0.000    0.360    0.997
+##    .nw_AQ_scl_cgtn    0.293    0.021   13.958    0.000    0.293    0.801
+##    .nw_AQ_scl_dscr    0.249    0.020   12.326    0.000    0.249    0.513
+##    .spq_socil_nxty    0.642    0.048   13.249    0.000    0.642    0.643
+##    .spq_ccntrc_bhv    0.351    0.033   10.668    0.000    0.351    0.376
+##    .spq_odd_speech    0.443    0.037   11.849    0.000    0.443    0.465
+##    .MSS               0.043    0.003   12.791    0.000    0.043    0.571
+##     aberrant_salnc    0.020    0.002    8.691    0.000    1.000    1.000
+##     Asociality        0.188    0.030    6.308    0.000    1.000    1.000
+##     nn_dvrgnt_thnk    0.001    0.002    0.523    0.601    1.000    1.000</code></pre>
+<pre class="r"><code>cfa_followingFU2_fit_table &lt;- data.frame(
+  Index = c(&quot;Chi-square&quot;, &quot;df&quot;, &quot;p&quot;, &quot;CFI&quot;, &quot;TLI&quot;, &quot;RMSEA&quot;, &quot;SRMR&quot;), 
+  Value = round(fitMeasures(mod_followingFU2, c(&quot;chisq&quot;, &quot;df&quot;, &quot;pvalue&quot;, &quot;cfi&quot;, &quot;tli&quot;,
+                                   &quot;rmsea&quot;, &quot;srmr&quot;)), 3)
+)
+
+kable(cfa_followingFU2_fit_table, caption = &quot;CFA Fit Indicies FU1 (Following FU2)&quot;)</code></pre>
+<table>
+<caption>CFA Fit Indicies FU1 (Following FU2)</caption>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="left">Index</th>
+<th align="right">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">chisq</td>
+<td align="left">Chi-square</td>
+<td align="right">840.172</td>
+</tr>
+<tr class="even">
+<td align="left">df</td>
+<td align="left">df</td>
+<td align="right">149.000</td>
+</tr>
+<tr class="odd">
+<td align="left">pvalue</td>
+<td align="left">p</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">cfi</td>
+<td align="left">CFI</td>
+<td align="right">0.795</td>
+</tr>
+<tr class="odd">
+<td align="left">tli</td>
+<td align="left">TLI</td>
+<td align="right">0.765</td>
+</tr>
+<tr class="even">
+<td align="left">rmsea</td>
+<td align="left">RMSEA</td>
+<td align="right">0.105</td>
+</tr>
+<tr class="odd">
+<td align="left">srmr</td>
+<td align="left">SRMR</td>
+<td align="right">0.081</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>cfa_followingFU2_loadings &lt;- standardizedSolution(mod_followingFU2)
+cfa_followingFU2_loadings &lt;- subset(cfa_followingFU2_loadings, op == &quot;=~&quot;)
+
+cfa_followingFU2_loadings_table &lt;- data.frame(
+  Factor = cfa_followingFU2_loadings$lhs,
+  Subscale = cfa_followingFU2_loadings$rhs,
+  Std_Loading = round(cfa_followingFU2_loadings$est.std, 3), 
+  SE = round(cfa_followingFU2_loadings$se, 3), 
+  z = round(cfa_followingFU2_loadings$z, 2), 
+  p = round(cfa_followingFU2_loadings$pvalue, 3)
+)
+cfa_followingFU2_loadings_table$Factor &lt;- labels[cfa_followingFU2_loadings_table$Factor]
+cfa_followingFU2_loadings_table$Subscale &lt;- labels[cfa_followingFU2_loadings_table$Subscale]
+
+kable(cfa_followingFU2_loadings_table, caption = &quot;CFA Factor Loadings FU1 (Following FU2)&quot;)</code></pre>
+<table>
+<caption>CFA Factor Loadings FU1 (Following FU2)</caption>
+<colgroup>
+<col width="25%" />
+<col width="39%" />
+<col width="13%" />
+<col width="6%" />
+<col width="7%" />
+<col width="6%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Factor</th>
+<th align="left">Subscale</th>
+<th align="right">Std_Loading</th>
+<th align="right">SE</th>
+<th align="right">z</th>
+<th align="right">p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">WSS Magical Ideation</td>
+<td align="right">0.754</td>
+<td align="right">0.025</td>
+<td align="right">30.11</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Unusual Perceptual Experiences</td>
+<td align="right">0.782</td>
+<td align="right">0.023</td>
+<td align="right">33.80</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Magical Thinking</td>
+<td align="right">0.579</td>
+<td align="right">0.036</td>
+<td align="right">16.16</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Suspisciousness</td>
+<td align="right">0.714</td>
+<td align="right">0.028</td>
+<td align="right">25.82</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Ideas of Reference</td>
+<td align="right">0.720</td>
+<td align="right">0.027</td>
+<td align="right">26.33</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">WSS Perceptual Abberation</td>
+<td align="right">0.686</td>
+<td align="right">0.029</td>
+<td align="right">23.27</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">AQ Patterns</td>
+<td align="right">0.396</td>
+<td align="right">0.044</td>
+<td align="right">8.95</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">AQ Social Anhedonia</td>
+<td align="right">0.600</td>
+<td align="right">0.036</td>
+<td align="right">16.71</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">WSS Physical Anhedonia</td>
+<td align="right">0.237</td>
+<td align="right">0.050</td>
+<td align="right">4.74</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">SPQ No Close Friends</td>
+<td align="right">0.843</td>
+<td align="right">0.023</td>
+<td align="right">37.22</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">SPQ Constricted Affect</td>
+<td align="right">0.715</td>
+<td align="right">0.029</td>
+<td align="right">24.37</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">WSS Social Anhedonia</td>
+<td align="right">0.719</td>
+<td align="right">0.029</td>
+<td align="right">24.63</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">AQ Imagination Ability</td>
+<td align="right">0.055</td>
+<td align="right">0.052</td>
+<td align="right">1.05</td>
+<td align="right">0.295</td>
+</tr>
+<tr class="even">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">AQ Social Cognition</td>
+<td align="right">-0.446</td>
+<td align="right">0.043</td>
+<td align="right">-10.40</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">AQ Social Discourse Convention</td>
+<td align="right">-0.698</td>
+<td align="right">0.030</td>
+<td align="right">-23.64</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">SPQ Social Anxiety</td>
+<td align="right">-0.598</td>
+<td align="right">0.035</td>
+<td align="right">-16.86</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">SPQ Eccentric Behavior</td>
+<td align="right">-0.790</td>
+<td align="right">0.024</td>
+<td align="right">-33.21</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">SPQ Odd Speech</td>
+<td align="right">-0.732</td>
+<td align="right">0.027</td>
+<td align="right">-26.68</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">MSS Disorganized</td>
+<td align="right">-0.655</td>
+<td align="right">0.032</td>
+<td align="right">-20.39</td>
+<td align="right">0.000</td>
+</tr>
+</tbody>
+</table>
+<p>This model seems to have poor fit, and imagination ability seems to
+load poorly.</p>
+</div>
+<div id="factor-cfa-without-wss-physical-anhedonia"
+class="section level3" number="1.4.4">
+<h3><span class="header-section-number">1.4.4</span> 3-Factor CFA
+without WSS Physical Anhedonia</h3>
+<pre class="r"><code>cfa_no_WSSPhyAnh = &quot;
+aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + wss_perceptual_aberration_score + new_AQ_pattern
+
+Asociality =~ new_AQ_social_anhedonia + spq_no_close_friends + spq_constricted_affect + wss_social_anhedonia_score + new_AQ_social_cogition + new_AQ_imagination
+
+
+non_divergent_thinking =~ new_AQ_social_discourse + spq_social_anxiety + spq_eccentric_behavior + spq_odd_speech + MSS
+&quot;
+
+mod_no_WSSPhyAnh = cfa(cfa_no_WSSPhyAnh, data)
+summary(mod_no_WSSPhyAnh, fit.measures = TRUE,standardized = TRUE)</code></pre>
+<pre><code>## lavaan 0.7-3 ended normally after 95 iterations
+## 
+##   Estimator                                         ML
+##   Optimization method                           NLMINB
+##   Number of model parameters                        39
+## 
+##   Number of observations                           422
+## 
+## Model Test User Model:
+##                                                       
+##   Test statistic                               786.291
+##   Degrees of freedom                               132
+##   P-value (Chi-square)                           0.000
+##                                                       
+##   Browne&#39;s residual (NT model-based) test             
+##   Test statistic                               823.169
+##   Degrees of freedom                               132
+##   P-value (Chi-square)                           0.000
+## 
+## Model Test Baseline Model:
+## 
+##   Test statistic                              3460.650
+##   Degrees of freedom                               153
+##   P-value                                        0.000
+## 
+## User Model versus Baseline Model:
+## 
+##   Comparative Fit Index (CFI)                    0.802
+##   Tucker-Lewis Index (TLI)                       0.771
+## 
+## Loglikelihood and Information Criteria:
+## 
+##   Loglikelihood user model (H0)              -5484.982
+##   Loglikelihood unrestricted model (H1)      -5091.836
+##                                                       
+##   Akaike (AIC)                               11047.964
+##   Bayesian (BIC)                             11205.719
+##   Sample-size adjusted Bayesian (SABIC)      11081.959
+## 
+## Root Mean Square Error of Approximation:
+## 
+##   RMSEA                                          0.108
+##   90 Percent confidence interval - lower         0.101
+##   90 Percent confidence interval - upper         0.116
+##   P-value H_0: RMSEA &lt;= 0.050                    0.000
+##   P-value H_0: RMSEA &gt;= 0.080                    1.000
+## 
+## Standardized Root Mean Square Residual:
+## 
+##   SRMR                                           0.084
+## 
+## Goodness of Fit Index:
+## 
+##   Goodness of Fit Index (GFI)                    0.846
+##   90 Percent confidence interval - lower         0.829
+##   90 Percent confidence interval - upper         0.863
+## 
+## Parameter Estimates:
+## 
+##   Standard errors                             Standard
+##   Information                                 Expected
+##   Information saturated (h1) model          Structured
+## 
+## Latent Variables:
+##                             Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv
+##   aberrant_salience =~                                                  
+##     wss_mgcl_dtn_s             1.000                               0.141
+##     spq_nsl_prcptn             4.678    0.296   15.796    0.000    0.660
+##     spq_mgcl_thnkn             2.844    0.248   11.484    0.000    0.401
+##     spq_suspicsnss             4.854    0.338   14.354    0.000    0.685
+##     spq_id_f_rfrnc             5.230    0.361   14.500    0.000    0.738
+##     wss_prcptl_br_             0.776    0.057   13.710    0.000    0.110
+##     new_AQ_pattern             1.944    0.251    7.732    0.000    0.274
+##   Asociality =~                                                         
+##     nw_AQ_scl_nhdn             1.000                               0.441
+##     spq_n_cls_frnd             1.976    0.160   12.378    0.000    0.872
+##     spq_cnstrctd_f             1.383    0.121   11.385    0.000    0.610
+##     wss_scl_nhdn_s             0.271    0.024   11.307    0.000    0.120
+##     nw_AQ_scl_cgtn             0.574    0.077    7.430    0.000    0.253
+##     new_AQ_imagntn             0.149    0.072    2.060    0.039    0.066
+##   non_divergent_thinking =~                                             
+##     nw_AQ_scl_dscr             1.000                               0.479
+##     spq_socil_nxty             1.241    0.114   10.901    0.000    0.594
+##     spq_ccntrc_bhv             1.604    0.114   14.012    0.000    0.768
+##     spq_odd_speech             1.498    0.114   13.157    0.000    0.718
+##     MSS                        0.376    0.032   11.870    0.000    0.180
+##   Std.all
+##          
+##     0.754
+##     0.782
+##     0.579
+##     0.714
+##     0.721
+##     0.684
+##     0.395
+##          
+##     0.610
+##     0.835
+##     0.717
+##     0.710
+##     0.418
+##     0.109
+##          
+##     0.688
+##     0.595
+##     0.796
+##     0.735
+##     0.653
+## 
+## Covariances:
+##                        Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
+##   aberrant_salience ~~                                                      
+##     Asociality            0.035    0.005    7.308    0.000    0.564    0.564
+##     nn_dvrgnt_thnk        0.049    0.006    8.776    0.000    0.726    0.726
+##   Asociality ~~                                                             
+##     nn_dvrgnt_thnk        0.130    0.018    7.365    0.000    0.613    0.613
+## 
+## Variances:
+##                    Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
+##    .wss_mgcl_dtn_s    0.015    0.001   11.937    0.000    0.015    0.431
+##    .spq_nsl_prcptn    0.276    0.024   11.429    0.000    0.276    0.388
+##    .spq_mgcl_thnkn    0.319    0.024   13.547    0.000    0.319    0.665
+##    .spq_suspicsnss    0.450    0.036   12.487    0.000    0.450    0.490
+##    .spq_id_f_rfrnc    0.502    0.040   12.405    0.000    0.502    0.480
+##    .wss_prcptl_br_    0.014    0.001   12.807    0.000    0.014    0.532
+##    .new_AQ_pattern    0.406    0.029   14.167    0.000    0.406    0.844
+##    .nw_AQ_scl_nhdn    0.328    0.025   12.989    0.000    0.328    0.628
+##    .spq_n_cls_frnd    0.331    0.039    8.522    0.000    0.331    0.304
+##    .spq_cnstrctd_f    0.352    0.030   11.719    0.000    0.352    0.486
+##    .wss_scl_nhdn_s    0.014    0.001   11.841    0.000    0.014    0.496
+##    .nw_AQ_scl_cgtn    0.302    0.022   13.986    0.000    0.302    0.825
+##    .new_AQ_imagntn    0.356    0.025   14.495    0.000    0.356    0.988
+##    .nw_AQ_scl_dscr    0.256    0.021   12.390    0.000    0.256    0.527
+##    .spq_socil_nxty    0.645    0.049   13.232    0.000    0.645    0.646
+##    .spq_ccntrc_bhv    0.342    0.033   10.381    0.000    0.342    0.367
+##    .spq_odd_speech    0.438    0.037   11.709    0.000    0.438    0.460
+##    .MSS               0.044    0.003   12.758    0.000    0.044    0.573
+##     aberrant_salnc    0.020    0.002    8.695    0.000    1.000    1.000
+##     Asociality        0.195    0.030    6.445    0.000    1.000    1.000
+##     nn_dvrgnt_thnk    0.229    0.030    7.555    0.000    1.000    1.000</code></pre>
+<pre class="r"><code>cfa_no_WSSPhyAnh_fit_table &lt;- data.frame(
+  Index = c(&quot;Chi-square&quot;, &quot;df&quot;, &quot;p&quot;, &quot;CFI&quot;, &quot;TLI&quot;, &quot;RMSEA&quot;, &quot;SRMR&quot;), 
+  Value = round(fitMeasures(mod_no_WSSPhyAnh, c(&quot;chisq&quot;, &quot;df&quot;, &quot;pvalue&quot;, &quot;cfi&quot;, &quot;tli&quot;,
+                                   &quot;rmsea&quot;, &quot;srmr&quot;)), 3)
+)
+
+kable(cfa_no_WSSPhyAnh_fit_table, caption = &quot;CFA Fit Indicies FU1 (No WSS Physical Anhedonia)&quot;)</code></pre>
+<table>
+<caption>CFA Fit Indicies FU1 (No WSS Physical Anhedonia)</caption>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="left">Index</th>
+<th align="right">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">chisq</td>
+<td align="left">Chi-square</td>
+<td align="right">786.291</td>
+</tr>
+<tr class="even">
+<td align="left">df</td>
+<td align="left">df</td>
+<td align="right">132.000</td>
+</tr>
+<tr class="odd">
+<td align="left">pvalue</td>
+<td align="left">p</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">cfi</td>
+<td align="left">CFI</td>
+<td align="right">0.802</td>
+</tr>
+<tr class="odd">
+<td align="left">tli</td>
+<td align="left">TLI</td>
+<td align="right">0.771</td>
+</tr>
+<tr class="even">
+<td align="left">rmsea</td>
+<td align="left">RMSEA</td>
+<td align="right">0.108</td>
+</tr>
+<tr class="odd">
+<td align="left">srmr</td>
+<td align="left">SRMR</td>
+<td align="right">0.084</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>cfa_no_WSSPhyAnh_loadings &lt;- standardizedSolution(mod_no_WSSPhyAnh)
+cfa_no_WSSPhyAnh_loadings &lt;- subset(cfa_no_WSSPhyAnh_loadings, op == &quot;=~&quot;)
+
+cfa_no_WSSPhyAnh_loadings_table &lt;- data.frame(
+  Factor = cfa_no_WSSPhyAnh_loadings$lhs,
+  Subscale = cfa_no_WSSPhyAnh_loadings$rhs,
+  Std_Loading = round(cfa_no_WSSPhyAnh_loadings$est.std, 3), 
+  SE = round(cfa_no_WSSPhyAnh_loadings$se, 3), 
+  z = round(cfa_no_WSSPhyAnh_loadings$z, 2), 
+  p = round(cfa_no_WSSPhyAnh_loadings$pvalue, 3)
+)
+
+cfa_no_WSSPhyAnh_loadings_table$Factor &lt;- labels[cfa_no_WSSPhyAnh_loadings_table$Factor]
+cfa_no_WSSPhyAnh_loadings_table$Subscale &lt;- labels[cfa_no_WSSPhyAnh_loadings_table$Subscale]
+
+kable(cfa_no_WSSPhyAnh_loadings_table, caption = &quot;CFA Factor Loadings FU2 (No WSS Physical Anhedonia)&quot;)</code></pre>
+<table style="width:100%;">
+<caption>CFA Factor Loadings FU2 (No WSS Physical Anhedonia)</caption>
+<colgroup>
+<col width="26%" />
+<col width="39%" />
+<col width="13%" />
+<col width="6%" />
+<col width="6%" />
+<col width="6%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Factor</th>
+<th align="left">Subscale</th>
+<th align="right">Std_Loading</th>
+<th align="right">SE</th>
+<th align="right">z</th>
+<th align="right">p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">WSS Magical Ideation</td>
+<td align="right">0.754</td>
+<td align="right">0.025</td>
+<td align="right">30.14</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Unusual Perceptual Experiences</td>
+<td align="right">0.782</td>
+<td align="right">0.023</td>
+<td align="right">33.79</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Magical Thinking</td>
+<td align="right">0.579</td>
+<td align="right">0.036</td>
+<td align="right">16.17</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Suspisciousness</td>
+<td align="right">0.714</td>
+<td align="right">0.028</td>
+<td align="right">25.83</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Ideas of Reference</td>
+<td align="right">0.721</td>
+<td align="right">0.027</td>
+<td align="right">26.51</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">WSS Perceptual Abberation</td>
+<td align="right">0.684</td>
+<td align="right">0.030</td>
+<td align="right">23.13</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">AQ Patterns</td>
+<td align="right">0.395</td>
+<td align="right">0.044</td>
+<td align="right">8.93</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">AQ Social Anhedonia</td>
+<td align="right">0.610</td>
+<td align="right">0.035</td>
+<td align="right">17.28</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">SPQ No Close Friends</td>
+<td align="right">0.835</td>
+<td align="right">0.023</td>
+<td align="right">36.71</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">SPQ Constricted Affect</td>
+<td align="right">0.717</td>
+<td align="right">0.029</td>
+<td align="right">24.59</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">WSS Social Anhedonia</td>
+<td align="right">0.710</td>
+<td align="right">0.030</td>
+<td align="right">23.98</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">AQ Social Cognition</td>
+<td align="right">0.418</td>
+<td align="right">0.044</td>
+<td align="right">9.42</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">AQ Imagination Ability</td>
+<td align="right">0.109</td>
+<td align="right">0.052</td>
+<td align="right">2.09</td>
+<td align="right">0.036</td>
+</tr>
+<tr class="even">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">AQ Social Discourse Convention</td>
+<td align="right">0.688</td>
+<td align="right">0.030</td>
+<td align="right">22.67</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">SPQ Social Anxiety</td>
+<td align="right">0.595</td>
+<td align="right">0.036</td>
+<td align="right">16.64</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">SPQ Eccentric Behavior</td>
+<td align="right">0.796</td>
+<td align="right">0.024</td>
+<td align="right">33.63</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">SPQ Odd Speech</td>
+<td align="right">0.735</td>
+<td align="right">0.027</td>
+<td align="right">26.83</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">MSS Disorganized</td>
+<td align="right">0.653</td>
+<td align="right">0.032</td>
+<td align="right">20.17</td>
+<td align="right">0.000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="structural-equation-modeling" class="section level2"
+number="1.5">
+<h2><span class="header-section-number">1.5</span> Structural Equation
+Modeling</h2>
 <p>Structural Equation Modeling includes correlations of 3 common asd/sz
 factors with SeSS and ASI.</p>
 <p>Note the three factors and which asd/sz subscales load on to
@@ -1038,30 +2359,30 @@ social anhedonia, imagination ability, and social cognition.</p></li>
 disorganized schizotypy; SPQ eccentric behavior, odd speech, and social
 anxiety’ and AQ social discourse convention.</p></li>
 </ol>
-<pre class="r"><code>correlation_syntax = &quot;
-aberrant_salience_positive =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + wss_perceptual_aberration_score +  new_AQ_pattern
+<pre class="r"><code>correlation_syntax_FU1 = &quot;
+aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + wss_perceptual_aberration_score +  new_AQ_pattern
 
 asociality =~ new_AQ_social_anhedonia + spq_no_close_friends+ spq_constricted_affect + wss_social_anhedonia_score + new_AQ_imagination + new_AQ_social_cogition + wss_physical_anhedonia_score
 
-aberrant_salience_disorganized =~  new_AQ_social_discourse  +  spq_eccentric_behavior + spq_odd_speech + MSS + spq_social_anxiety
+non_divergent_thinking =~  new_AQ_social_discourse  +  spq_eccentric_behavior + spq_odd_speech + MSS + spq_social_anxiety
 
-aberrant_salience_positive ~~ asociality
-aberrant_salience_positive ~~ aberrant_salience_disorganized
-asociality ~~ aberrant_salience_disorganized
+aberrant_salience ~~ asociality
+aberrant_salience ~~ non_divergent_thinking
+asociality ~~ non_divergent_thinking
 
-SeSS ~~ aberrant_salience_positive
+SeSS ~~ aberrant_salience
 SeSS ~~ asociality
-SeSS ~~ aberrant_salience_disorganized
+SeSS ~~ non_divergent_thinking
 
-ASI_score ~~ aberrant_salience_positive
+ASI_score ~~ aberrant_salience
 ASI_score ~~ asociality
-ASI_score ~~ aberrant_salience_disorganized
+ASI_score ~~ non_divergent_thinking
 
 SeSS ~~ ASI_score
 &quot;
 
-correlation_mod = sem(correlation_syntax, data)
-summary(correlation_mod,fit.measures=T,standardized=TRUE)</code></pre>
+sem_correlation_mod_FU1 = sem(correlation_syntax_FU1, data)
+summary(sem_correlation_mod_FU1,fit.measures=T,standardized=TRUE)</code></pre>
 <pre><code>## lavaan 0.7-3 ended normally after 132 iterations
 ## 
 ##   Estimator                                         ML
@@ -1126,94 +2447,94 @@ summary(correlation_mod,fit.measures=T,standardized=TRUE)</code></pre>
 ##   Information saturated (h1) model          Structured
 ## 
 ## Latent Variables:
-##                                     Estimate  Std.Err  z-value  P(&gt;|z|)
-##   aberrant_salience_positive =~                                        
-##     wss_mgcl_dtn_s                     1.000                           
-##     spq_nsl_prcptn                     4.664    0.297   15.685    0.000
-##     spq_mgcl_thnkn                     2.847    0.249   11.454    0.000
-##     spq_suspicsnss                     4.917    0.339   14.491    0.000
-##     spq_id_f_rfrnc                     5.282    0.362   14.594    0.000
-##     wss_prcptl_br_                     0.773    0.057   13.593    0.000
-##     new_AQ_pattern                     2.042    0.252    8.111    0.000
-##   asociality =~                                                        
-##     nw_AQ_scl_nhdn                     1.000                           
-##     spq_n_cls_frnd                     1.840    0.146   12.635    0.000
-##     spq_cnstrctd_f                     1.288    0.113   11.439    0.000
-##     wss_scl_nhdn_s                     0.273    0.023   12.009    0.000
-##     new_AQ_imagntn                     0.168    0.070    2.412    0.016
-##     nw_AQ_scl_cgtn                     0.588    0.074    7.922    0.000
-##     wss_physcl_nh_                     0.073    0.014    5.121    0.000
-##   aberrant_salience_disorganized =~                                    
-##     nw_AQ_scl_dscr                     1.000                           
-##     spq_ccntrc_bhv                     1.554    0.109   14.273    0.000
-##     spq_odd_speech                     1.473    0.109   13.510    0.000
-##     MSS                                0.368    0.030   12.070    0.000
-##     spq_socil_nxty                     1.228    0.110   11.180    0.000
-##    Std.lv  Std.all
-##                   
-##     0.140    0.751
-##     0.655    0.776
-##     0.400    0.577
-##     0.691    0.720
-##     0.742    0.725
-##     0.109    0.678
-##     0.287    0.414
-##                   
-##     0.457    0.632
-##     0.840    0.804
-##     0.588    0.692
-##     0.125    0.740
-##     0.077    0.128
-##     0.268    0.443
-##     0.033    0.277
-##                   
-##     0.488    0.700
-##     0.758    0.785
-##     0.719    0.736
-##     0.179    0.651
-##     0.599    0.600
+##                             Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv
+##   aberrant_salience =~                                                  
+##     wss_mgcl_dtn_s             1.000                               0.140
+##     spq_nsl_prcptn             4.664    0.297   15.685    0.000    0.655
+##     spq_mgcl_thnkn             2.847    0.249   11.454    0.000    0.400
+##     spq_suspicsnss             4.917    0.339   14.491    0.000    0.691
+##     spq_id_f_rfrnc             5.282    0.362   14.594    0.000    0.742
+##     wss_prcptl_br_             0.773    0.057   13.593    0.000    0.109
+##     new_AQ_pattern             2.042    0.252    8.111    0.000    0.287
+##   asociality =~                                                         
+##     nw_AQ_scl_nhdn             1.000                               0.457
+##     spq_n_cls_frnd             1.840    0.146   12.635    0.000    0.840
+##     spq_cnstrctd_f             1.288    0.113   11.439    0.000    0.588
+##     wss_scl_nhdn_s             0.273    0.023   12.009    0.000    0.125
+##     new_AQ_imagntn             0.168    0.070    2.412    0.016    0.077
+##     nw_AQ_scl_cgtn             0.588    0.074    7.922    0.000    0.268
+##     wss_physcl_nh_             0.073    0.014    5.121    0.000    0.033
+##   non_divergent_thinking =~                                             
+##     nw_AQ_scl_dscr             1.000                               0.488
+##     spq_ccntrc_bhv             1.554    0.109   14.273    0.000    0.758
+##     spq_odd_speech             1.473    0.109   13.510    0.000    0.719
+##     MSS                        0.368    0.030   12.070    0.000    0.179
+##     spq_socil_nxty             1.228    0.110   11.180    0.000    0.599
+##   Std.all
+##          
+##     0.751
+##     0.776
+##     0.577
+##     0.720
+##     0.725
+##     0.678
+##     0.414
+##          
+##     0.632
+##     0.804
+##     0.692
+##     0.740
+##     0.128
+##     0.443
+##     0.277
+##          
+##     0.700
+##     0.785
+##     0.736
+##     0.651
+##     0.600
 ## 
 ## Covariances:
-##                                     Estimate  Std.Err  z-value  P(&gt;|z|)
-##   aberrant_salience_positive ~~                                        
-##     asociality                         0.036    0.005    7.364    0.000
-##     abrrnt_slnc_ds                     0.050    0.006    8.851    0.000
-##   asociality ~~                                                        
-##     abrrnt_slnc_ds                     0.136    0.018    7.497    0.000
-##   aberrant_salience_positive ~~                                        
-##     SeSS                               0.039    0.005    7.752    0.000
-##   asociality ~~                                                        
-##     SeSS                               0.120    0.017    6.921    0.000
-##   aberrant_salience_disorganized ~~                                    
-##     SeSS                               0.165    0.019    8.576    0.000
-##   aberrant_salience_positive ~~                                        
-##     ASI_score                          0.018    0.002    8.085    0.000
-##   asociality ~~                                                        
-##     ASI_score                          0.012    0.006    1.933    0.053
-##   aberrant_salience_disorganized ~~                                    
-##     ASI_score                          0.046    0.007    6.336    0.000
-##   SeSS ~~                                                              
-##     ASI_score                          0.046    0.008    6.012    0.000
-##    Std.lv  Std.all
-##                   
-##     0.560    0.560
-##     0.726    0.726
-##                   
-##     0.611    0.611
-##                   
-##     0.279    0.467
-##                   
-##     0.263    0.441
-##                   
-##     0.339    0.568
-##                   
-##     0.125    0.494
-##                   
-##     0.026    0.104
-##                   
-##     0.095    0.376
-##                   
-##     0.046    0.306
+##                             Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv
+##   aberrant_salience ~~                                                  
+##     asociality                 0.036    0.005    7.364    0.000    0.560
+##     nn_dvrgnt_thnk             0.050    0.006    8.851    0.000    0.726
+##   asociality ~~                                                         
+##     nn_dvrgnt_thnk             0.136    0.018    7.497    0.000    0.611
+##   aberrant_salience ~~                                                  
+##     SeSS                       0.039    0.005    7.752    0.000    0.279
+##   asociality ~~                                                         
+##     SeSS                       0.120    0.017    6.921    0.000    0.263
+##   non_divergent_thinking ~~                                             
+##     SeSS                       0.165    0.019    8.576    0.000    0.339
+##   aberrant_salience ~~                                                  
+##     ASI_score                  0.018    0.002    8.085    0.000    0.125
+##   asociality ~~                                                         
+##     ASI_score                  0.012    0.006    1.933    0.053    0.026
+##   non_divergent_thinking ~~                                             
+##     ASI_score                  0.046    0.007    6.336    0.000    0.095
+##   SeSS ~~                                                               
+##     ASI_score                  0.046    0.008    6.012    0.000    0.046
+##   Std.all
+##          
+##     0.560
+##     0.726
+##          
+##     0.611
+##          
+##     0.467
+##          
+##     0.441
+##          
+##     0.568
+##          
+##     0.494
+##          
+##     0.104
+##          
+##     0.376
+##          
+##     0.306
 ## 
 ## Variances:
 ##                    Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
@@ -1238,196 +2559,434 @@ summary(correlation_mod,fit.measures=T,standardized=TRUE)</code></pre>
 ##    .spq_socil_nxty    0.640    0.048   13.262    0.000    0.640    0.641
 ##     SeSS              0.356    0.025   14.526    0.000    0.356    1.000
 ##     ASI_score         0.064    0.004   14.526    0.000    0.064    1.000
-##     abrrnt_slnc_ps    0.020    0.002    8.663    0.000    1.000    1.000
+##     aberrant_salnc    0.020    0.002    8.663    0.000    1.000    1.000
 ##     asociality        0.209    0.031    6.724    0.000    1.000    1.000
-##     abrrnt_slnc_ds    0.238    0.031    7.772    0.000    1.000    1.000</code></pre>
+##     nn_dvrgnt_thnk    0.238    0.031    7.772    0.000    1.000    1.000</code></pre>
+<pre class="r"><code>sem_fit_table_FU1 &lt;- data.frame(
+  Index = c(&quot;Chi-square&quot;, &quot;df&quot;, &quot;p&quot;, &quot;CFI&quot;, &quot;TLI&quot;, &quot;RMSEA&quot;, &quot;SRMR&quot;), 
+  Value = round(fitMeasures(sem_correlation_mod_FU1, c(&quot;chisq&quot;, &quot;df&quot;, &quot;pvalue&quot;, &quot;cfi&quot;, &quot;tli&quot;, &quot;rmsea&quot;, &quot;srmr&quot;)), 3)
+)
+
+kable(sem_fit_table_FU1, caption = &quot;SEM Fit Indicies FU1&quot;)</code></pre>
+<table>
+<caption>SEM Fit Indicies FU1</caption>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="left">Index</th>
+<th align="right">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">chisq</td>
+<td align="left">Chi-square</td>
+<td align="right">980.730</td>
+</tr>
+<tr class="even">
+<td align="left">df</td>
+<td align="left">df</td>
+<td align="right">181.000</td>
+</tr>
+<tr class="odd">
+<td align="left">pvalue</td>
+<td align="left">p</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">cfi</td>
+<td align="left">CFI</td>
+<td align="right">0.787</td>
+</tr>
+<tr class="odd">
+<td align="left">tli</td>
+<td align="left">TLI</td>
+<td align="right">0.753</td>
+</tr>
+<tr class="even">
+<td align="left">rmsea</td>
+<td align="left">RMSEA</td>
+<td align="right">0.102</td>
+</tr>
+<tr class="odd">
+<td align="left">srmr</td>
+<td align="left">SRMR</td>
+<td align="right">0.083</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>sem_pe_FU1 &lt;- parameterEstimates(sem_correlation_mod_FU1, standardized = TRUE)
+sem_loadings_FU1 &lt;- subset(sem_pe_FU1, op == &quot;=~&quot;)
+
+sem_loadings_table_FU1 &lt;- data.frame(
+  Factor   = sem_loadings_FU1$lhs,
+  Subscale = sem_loadings_FU1$rhs,
+  B         = round(sem_loadings_FU1$est, 3),
+  SE        = round(sem_loadings_FU1$se, 3),
+  z         = round(sem_loadings_FU1$z, 2),
+  p         = round(sem_loadings_FU1$pvalue, 3),
+  std.all      = round(sem_loadings_FU1$std.all, 3)
+)
+
+sem_loadings_table_FU1$Factor &lt;- labels[sem_loadings_table_FU1$Factor]
+sem_loadings_table_FU1$Subscale &lt;- labels[sem_loadings_table_FU1$Subscale]
+
+kable(sem_loadings_table_FU1, caption = &quot;SEM Factor Loadings FU1&quot;)</code></pre>
+<table style="width:100%;">
+<caption>SEM Factor Loadings FU1</caption>
+<colgroup>
+<col width="25%" />
+<col width="38%" />
+<col width="6%" />
+<col width="6%" />
+<col width="6%" />
+<col width="6%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Factor</th>
+<th align="left">Subscale</th>
+<th align="right">B</th>
+<th align="right">SE</th>
+<th align="right">z</th>
+<th align="right">p</th>
+<th align="right">std.all</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">WSS Magical Ideation</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">NA</td>
+<td align="right">NA</td>
+<td align="right">0.751</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Unusual Perceptual Experiences</td>
+<td align="right">4.664</td>
+<td align="right">0.297</td>
+<td align="right">15.69</td>
+<td align="right">0.000</td>
+<td align="right">0.776</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Magical Thinking</td>
+<td align="right">2.847</td>
+<td align="right">0.249</td>
+<td align="right">11.45</td>
+<td align="right">0.000</td>
+<td align="right">0.577</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Suspisciousness</td>
+<td align="right">4.917</td>
+<td align="right">0.339</td>
+<td align="right">14.49</td>
+<td align="right">0.000</td>
+<td align="right">0.720</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">SPQ Ideas of Reference</td>
+<td align="right">5.282</td>
+<td align="right">0.362</td>
+<td align="right">14.59</td>
+<td align="right">0.000</td>
+<td align="right">0.725</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">WSS Perceptual Abberation</td>
+<td align="right">0.773</td>
+<td align="right">0.057</td>
+<td align="right">13.59</td>
+<td align="right">0.000</td>
+<td align="right">0.678</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">AQ Patterns</td>
+<td align="right">2.042</td>
+<td align="right">0.252</td>
+<td align="right">8.11</td>
+<td align="right">0.000</td>
+<td align="right">0.414</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">AQ Social Anhedonia</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">NA</td>
+<td align="right">NA</td>
+<td align="right">0.632</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">SPQ No Close Friends</td>
+<td align="right">1.840</td>
+<td align="right">0.146</td>
+<td align="right">12.64</td>
+<td align="right">0.000</td>
+<td align="right">0.804</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">SPQ Constricted Affect</td>
+<td align="right">1.288</td>
+<td align="right">0.113</td>
+<td align="right">11.44</td>
+<td align="right">0.000</td>
+<td align="right">0.692</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">WSS Social Anhedonia</td>
+<td align="right">0.273</td>
+<td align="right">0.023</td>
+<td align="right">12.01</td>
+<td align="right">0.000</td>
+<td align="right">0.740</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">AQ Imagination Ability</td>
+<td align="right">0.168</td>
+<td align="right">0.070</td>
+<td align="right">2.41</td>
+<td align="right">0.016</td>
+<td align="right">0.128</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">AQ Social Cognition</td>
+<td align="right">0.588</td>
+<td align="right">0.074</td>
+<td align="right">7.92</td>
+<td align="right">0.000</td>
+<td align="right">0.443</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">WSS Physical Anhedonia</td>
+<td align="right">0.073</td>
+<td align="right">0.014</td>
+<td align="right">5.12</td>
+<td align="right">0.000</td>
+<td align="right">0.277</td>
+</tr>
+<tr class="odd">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">AQ Social Discourse Convention</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">NA</td>
+<td align="right">NA</td>
+<td align="right">0.700</td>
+</tr>
+<tr class="even">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">SPQ Eccentric Behavior</td>
+<td align="right">1.554</td>
+<td align="right">0.109</td>
+<td align="right">14.27</td>
+<td align="right">0.000</td>
+<td align="right">0.785</td>
+</tr>
+<tr class="odd">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">SPQ Odd Speech</td>
+<td align="right">1.473</td>
+<td align="right">0.109</td>
+<td align="right">13.51</td>
+<td align="right">0.000</td>
+<td align="right">0.736</td>
+</tr>
+<tr class="even">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">MSS Disorganized</td>
+<td align="right">0.368</td>
+<td align="right">0.030</td>
+<td align="right">12.07</td>
+<td align="right">0.000</td>
+<td align="right">0.651</td>
+</tr>
+<tr class="odd">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">SPQ Social Anxiety</td>
+<td align="right">1.228</td>
+<td align="right">0.110</td>
+<td align="right">11.18</td>
+<td align="right">0.000</td>
+<td align="right">0.600</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>sem_corr_FU1 &lt;- subset(sem_pe_FU1, op == &quot;~~&quot; &amp; lhs != rhs)
+
+
+sem_corr_table_FU1 &lt;- data.frame(
+  Var1 = sem_corr_FU1$lhs,
+  Var2 = sem_corr_FU1$rhs,
+  r = round(sem_corr_FU1$std.all, 3),
+  SE = round(sem_corr_FU1$se, 3), 
+  p = round(sem_corr_FU1$pvalue, 3)
+)
+
+
+sem_corr_table_FU1$Var1 &lt;- labels[sem_corr_table_FU1$Var1]
+sem_corr_table_FU1$Var2 &lt;- labels[sem_corr_table_FU1$Var2]
+
+kable(sem_corr_table_FU1, caption = &quot;SEM Paths FU1&quot;)</code></pre>
+<table>
+<caption>SEM Paths FU1</caption>
+<colgroup>
+<col width="35%" />
+<col width="38%" />
+<col width="8%" />
+<col width="8%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Var1</th>
+<th align="left">Var2</th>
+<th align="right">r</th>
+<th align="right">SE</th>
+<th align="right">p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">Asociality</td>
+<td align="right">0.560</td>
+<td align="right">0.005</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">Non-Divergent Thinking</td>
+<td align="right">0.726</td>
+<td align="right">0.006</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">Non-Divergent Thinking</td>
+<td align="right">0.611</td>
+<td align="right">0.018</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Aberrant Salience</td>
+<td align="left">SeSS Overall Sensitivity</td>
+<td align="right">0.467</td>
+<td align="right">0.005</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Asociality</td>
+<td align="left">SeSS Overall Sensitivity</td>
+<td align="right">0.441</td>
+<td align="right">0.017</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">SeSS Overall Sensitivity</td>
+<td align="right">0.568</td>
+<td align="right">0.019</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Aberrant Salience</td>
+<td align="left">ASI Increased Significance</td>
+<td align="right">0.494</td>
+<td align="right">0.002</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Asociality</td>
+<td align="left">ASI Increased Significance</td>
+<td align="right">0.104</td>
+<td align="right">0.006</td>
+<td align="right">0.053</td>
+</tr>
+<tr class="odd">
+<td align="left">Non-Divergent Thinking</td>
+<td align="left">ASI Increased Significance</td>
+<td align="right">0.376</td>
+<td align="right">0.007</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">SeSS Overall Sensitivity</td>
+<td align="left">ASI Increased Significance</td>
+<td align="right">0.306</td>
+<td align="right">0.008</td>
+<td align="right">0.000</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>factor_criterion_table_FU1 &lt;- standardizedSolution(sem_correlation_mod_FU1) %&gt;%
+  filter(op == &quot;~~&quot;) %&gt;%
+  bind_rows(., rename(., lhs = rhs, rhs = lhs)) %&gt;%
+  filter(rhs %in% lavNames(sem_correlation_mod_FU1, &quot;lv&quot;),
+         lhs %in% setdiff(names(labels), lavNames(sem_correlation_mod_FU1, &quot;lv&quot;))) %&gt;%
+  arrange(match(lhs, names(labels)), match(rhs, names(labels))) %&gt;%
+  transmute(
+    Criterion = unname(unlist(labels)[lhs]),
+    factor = unname(unlist(labels)[rhs]),
+    r = paste0(sprintf(&quot;%.2f&quot;, est.std),
+               case_when(pvalue &lt; .001 ~ &quot;***&quot;,
+                         pvalue &lt; .01  ~ &quot;**&quot;,
+                         pvalue &lt; .05  ~ &quot;*&quot;,
+                         TRUE ~ &quot;&quot;))
+  ) %&gt;%
+  pivot_wider(names_from = factor, values_from = r)
+
+kable(factor_criterion_table_FU1, caption = &quot;SEM Latent Correlation Table FU1&quot;)</code></pre>
+<table style="width:100%;">
+<caption>SEM Latent Correlation Table FU1</caption>
+<colgroup>
+<col width="34%" />
+<col width="22%" />
+<col width="13%" />
+<col width="29%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Criterion</th>
+<th align="left">Aberrant Salience</th>
+<th align="left">Asociality</th>
+<th align="left">Non-Divergent Thinking</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">SeSS Overall Sensitivity</td>
+<td align="left">0.47***</td>
+<td align="left">0.44***</td>
+<td align="left">0.57***</td>
+</tr>
+<tr class="even">
+<td align="left">ASI Increased Significance</td>
+<td align="left">0.49***</td>
+<td align="left">0.10*</td>
+<td align="left">0.38***</td>
+</tr>
+</tbody>
+</table>
 </div>
-<div id="sem-correlation-replication" class="section level4"
-number="1.4.3.2">
-<h4><span class="header-section-number">1.4.3.2</span> SEM Correlation
-Replication (?)</h4>
-<p>Structural Equation Modeling includes correlations of 3 common asd/sz
-factors with SeSS and ASI.</p>
-<p>Note the three factors and which asd/sz subscales load on to
-them:</p>
-<ol style="list-style-type: decimal">
-<li><p>“Aberrant Salience - Positive” factor is measured by WSS magical
-ideation and perceptual aberration; SPQ unusual perception, magical
-thinking, suspiciousness, ideas of reference, eccentric behavior, and
-odd speech subcales; and AQ interest in details/patterns and social
-discourse convention.</p></li>
-<li><p>“Asociality” factor is measured by SPQ no close friends, social
-anxiety, and constricted affect; WSS social anhedonia; and AQ social
-anhedonia.</p></li>
-<li><p>“Disorganized” factor is measured by MSS disorganized schizotypy;
-WSS physical anhedonia; and AQ social cognition and imagination
-ability.</p></li>
-</ol>
-<pre class="r"><code>correlation_syntax = &quot;
-aberrant_salience =~ wss_magical_ideation_scores + spq_unusual_perception + spq_magical_thinking + spq_suspiciousness + spq_idea_of_reference + wss_perceptual_aberration_score +  new_AQ_pattern +  spq_eccentric_behavior + spq_odd_speech + new_AQ_social_discourse
-
-asociality =~ new_AQ_social_anhedonia + spq_no_close_friends + spq_social_anxiety + spq_constricted_affect + wss_social_anhedonia_score
-
-disorganized =~ new_AQ_imagination + new_AQ_social_cogition + wss_physical_anhedonia_score + MSS
-
-aberrant_salience ~~ asociality
-aberrant_salience ~~ disorganized
-asociality ~~ disorganized
-
-SeSS ~~ aberrant_salience
-SeSS ~~ asociality
-SeSS ~~ disorganized
-
-ASI_score ~~ aberrant_salience
-ASI_score ~~ asociality
-ASI_score ~~ disorganized
-
-SeSS ~~ ASI_score
-&quot;
-
-correlation_mod = sem(correlation_syntax, data)
-summary(correlation_mod,fit.measures=T,standardized=TRUE)</code></pre>
-<pre><code>## lavaan 0.7-3 ended normally after 153 iterations
-## 
-##   Estimator                                         ML
-##   Optimization method                           NLMINB
-##   Number of model parameters                        50
-## 
-##   Number of observations                           422
-## 
-## Model Test User Model:
-##                                                       
-##   Test statistic                              1163.317
-##   Degrees of freedom                               181
-##   P-value (Chi-square)                           0.000
-##                                                       
-##   Browne&#39;s residual (NT model-based) test             
-##   Test statistic                              1321.742
-##   Degrees of freedom                               181
-##   P-value (Chi-square)                           0.000
-## 
-## Model Test Baseline Model:
-## 
-##   Test statistic                              3959.759
-##   Degrees of freedom                               210
-##   P-value                                        0.000
-## 
-## User Model versus Baseline Model:
-## 
-##   Comparative Fit Index (CFI)                    0.738
-##   Tucker-Lewis Index (TLI)                       0.696
-## 
-## Loglikelihood and Information Criteria:
-## 
-##   Loglikelihood user model (H0)              -5528.957
-##   Loglikelihood unrestricted model (H1)      -4947.298
-##                                                       
-##   Akaike (AIC)                               11157.914
-##   Bayesian (BIC)                             11360.164
-##   Sample-size adjusted Bayesian (SABIC)      11201.498
-## 
-## Root Mean Square Error of Approximation:
-## 
-##   RMSEA                                          0.113
-##   90 Percent confidence interval - lower         0.107
-##   90 Percent confidence interval - upper         0.120
-##   P-value H_0: RMSEA &lt;= 0.050                    0.000
-##   P-value H_0: RMSEA &gt;= 0.080                    1.000
-## 
-## Standardized Root Mean Square Residual:
-## 
-##   SRMR                                           0.091
-## 
-## Goodness of Fit Index:
-## 
-##   Goodness of Fit Index (GFI)                    0.795
-##   90 Percent confidence interval - lower         0.779
-##   90 Percent confidence interval - upper         0.812
-## 
-## Parameter Estimates:
-## 
-##   Standard errors                             Standard
-##   Information                                 Expected
-##   Information saturated (h1) model          Structured
-## 
-## Latent Variables:
-##                        Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
-##   aberrant_salience =~                                                      
-##     wss_mgcl_dtn_s        1.000                               0.129    0.688
-##     spq_nsl_prcptn        4.924    0.351   14.026    0.000    0.634    0.751
-##     spq_mgcl_thnkn        2.745    0.281    9.755    0.000    0.353    0.510
-##     spq_suspicsnss        5.359    0.397   13.486    0.000    0.690    0.719
-##     spq_id_f_rfrnc        5.789    0.424   13.637    0.000    0.745    0.728
-##     wss_prcptl_br_        0.794    0.066   12.079    0.000    0.102    0.638
-##     new_AQ_pattern        2.289    0.280    8.179    0.000    0.295    0.425
-##     spq_ccntrc_bhv        5.445    0.400   13.599    0.000    0.701    0.726
-##     spq_odd_speech        4.670    0.400   11.674    0.000    0.601    0.616
-##     nw_AQ_scl_dscr        3.107    0.284   10.923    0.000    0.400    0.574
-##   asociality =~                                                             
-##     nw_AQ_scl_nhdn        1.000                               0.449    0.621
-##     spq_n_cls_frnd        1.900    0.150   12.648    0.000    0.853    0.816
-##     spq_socil_nxty        1.334    0.131   10.188    0.000    0.599    0.599
-##     spq_cnstrctd_f        1.354    0.116   11.626    0.000    0.608    0.714
-##     wss_scl_nhdn_s        0.265    0.023   11.547    0.000    0.119    0.707
-##   disorganized =~                                                           
-##     new_AQ_imagntn        1.000                               0.070    0.117
-##     nw_AQ_scl_cgtn        4.635    2.213    2.094    0.036    0.327    0.540
-##     wss_physcl_nh_        0.512    0.257    1.994    0.046    0.036    0.299
-##     MSS                   2.387    1.134    2.104    0.035    0.168    0.610
-## 
-## Covariances:
-##                        Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
-##   aberrant_salience ~~                                                      
-##     asociality            0.037    0.005    7.699    0.000    0.638    0.638
-##     disorganized          0.007    0.003    2.075    0.038    0.724    0.724
-##   asociality ~~                                                             
-##     disorganized          0.023    0.011    2.068    0.039    0.738    0.738
-##   aberrant_salience ~~                                                      
-##     SeSS                  0.041    0.005    8.283    0.000    0.315    0.529
-##   asociality ~~                                                             
-##     SeSS                  0.119    0.017    6.944    0.000    0.265    0.444
-##   disorganized ~~                                                           
-##     SeSS                  0.025    0.012    2.074    0.038    0.355    0.595
-##   aberrant_salience ~~                                                      
-##     ASI_score             0.016    0.002    7.969    0.000    0.126    0.499
-##   asociality ~~                                                             
-##     ASI_score             0.017    0.006    2.822    0.005    0.039    0.154
-##   disorganized ~~                                                           
-##     ASI_score             0.002    0.001    1.285    0.199    0.027    0.108
-##   SeSS ~~                                                                   
-##     ASI_score             0.046    0.008    6.012    0.000    0.046    0.306
-## 
-## Variances:
-##                    Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
-##    .wss_mgcl_dtn_s    0.018    0.001   13.133    0.000    0.018    0.527
-##    .spq_nsl_prcptn    0.311    0.025   12.516    0.000    0.311    0.436
-##    .spq_mgcl_thnkn    0.356    0.025   13.984    0.000    0.356    0.740
-##    .spq_suspicsnss    0.444    0.035   12.863    0.000    0.444    0.483
-##    .spq_id_f_rfrnc    0.492    0.039   12.775    0.000    0.492    0.470
-##    .wss_prcptl_br_    0.015    0.001   13.461    0.000    0.015    0.592
-##    .new_AQ_pattern    0.394    0.028   14.186    0.000    0.394    0.820
-##    .spq_ccntrc_bhv    0.441    0.034   12.797    0.000    0.441    0.473
-##    .spq_odd_speech    0.592    0.044   13.581    0.000    0.592    0.621
-##    .nw_AQ_scl_dscr    0.325    0.024   13.767    0.000    0.325    0.671
-##    .nw_AQ_scl_nhdn    0.321    0.025   12.999    0.000    0.321    0.614
-##    .spq_n_cls_frnd    0.364    0.038    9.612    0.000    0.364    0.334
-##    .spq_socil_nxty    0.640    0.049   13.165    0.000    0.640    0.641
-##    .spq_cnstrctd_f    0.355    0.030   11.962    0.000    0.355    0.490
-##    .wss_scl_nhdn_s    0.014    0.001   12.063    0.000    0.014    0.500
-##    .new_AQ_imagntn    0.356    0.025   14.466    0.000    0.356    0.986
-##    .nw_AQ_scl_cgtn    0.260    0.021   12.183    0.000    0.260    0.709
-##    .wss_physcl_nh_    0.013    0.001   14.075    0.000    0.013    0.911
-##    .MSS               0.048    0.004   10.751    0.000    0.048    0.628
-##     SeSS              0.356    0.025   14.526    0.000    0.356    1.000
-##     ASI_score         0.064    0.004   14.526    0.000    0.064    1.000
-##     aberrant_salnc    0.017    0.002    7.761    0.000    1.000    1.000
-##     asociality        0.202    0.030    6.619    0.000    1.000    1.000
-##     disorganized      0.005    0.005    1.062    0.288    1.000    1.000</code></pre>
-</div>
-</div>
-</div>
-<div id="correlations" class="section level2" number="1.5">
-<h2><span class="header-section-number">1.5</span> Correlations</h2>
+<div id="correlations" class="section level2" number="1.6">
+<h2><span class="header-section-number">1.6</span> Correlations</h2>
 <p>Finally, we look at the associations between all individual autism
 and schizotypy subscales with aberrant salience and sensory
 sensitivity.</p>
@@ -1479,63 +3038,66 @@ Sensitvity</li>
 <li>ASI_score = Aberrant Salience Inventory Increased Significance
 Subscale</li>
 </ol>
-<pre class="r"><code>complete_scores &lt;- read.csv(&quot;complete scores.csv&quot;)
+<pre class="r"><code>complete_scores_FU1 &lt;- read.csv(&quot;complete scores.csv&quot;)
 
-subscales &lt;- complete_scores %&gt;% dplyr::select(-X, -ID)
+subscales_FU1 &lt;- complete_scores_FU1 %&gt;% dplyr::select(-ID, -X)
 
-correlation_matrix &lt;- corr.test(subscales, use = &quot;pairwise&quot;, method = &quot;pearson&quot;)
+ct_FU1 &lt;- corr.test(subscales_FU1, use = &quot;pairwise&quot;, adjust = &quot;none&quot;)
 
-p_matrix &lt;- correlation_matrix$p
-p_adj_matrix &lt;- matrix(NA, nrow =  ncol(subscales), ncol = ncol(subscales))
-p_adj_matrix[lower.tri(p_adj_matrix)] &lt;- p.adjust(p_matrix[lower.tri(p_matrix)], method = &quot;fdr&quot;)
+p_FU1 &lt;- ct_FU1$p
+p_FU1[lower.tri(p_FU1)] &lt;- p.adjust(p_FU1[lower.tri(p_FU1)], method = &quot;fdr&quot;)
 
-stars &lt;- ifelse(p_adj_matrix &lt; .001, &quot;***&quot;,
-         ifelse(p_adj_matrix &lt; .01, &quot;**&quot;,
-         ifelse(p_adj_matrix &lt; .05, &quot;*&quot;, &quot;&quot;)))
-
-r_table &lt;- matrix(
-  paste0(sprintf(&quot;%.2f&quot;, correlation_matrix$r), stars),
-  nrow = ncol(subscales),
-  dimnames = list(colnames(subscales), colnames(subscales))
+r_table_FU1 &lt;- ct_FU1$r
+r_table_FU1[] &lt;- paste0(
+  sprintf(&quot;%.2f&quot;, ct_FU1$r),
+  as.character(cut(p_FU1, c(-Inf, .001, .01, .05, Inf),
+                   labels = c(&quot;***&quot;, &quot;**&quot;, &quot;*&quot;, &quot;&quot;), right = FALSE))
 )
+r_table_FU1[upper.tri(r_table_FU1)] &lt;- &quot;&quot;
+diag(r_table_FU1) &lt;- &quot;—&quot;
 
-r_table[upper.tri(r_table, diag = TRUE)] &lt;- &quot;&quot;
-rownames(r_table) &lt;- paste0(seq_len(nrow(r_table)), &quot;. &quot;, rownames(r_table))
-colnames(r_table) &lt;- seq_len(ncol(r_table))
+idx_FU1 &lt;- match(sub(&quot;_FU[12]$&quot;, &quot;&quot;, colnames(r_table_FU1)),
+                 sub(&quot;_FU[12]$&quot;, &quot;&quot;, names(labels)))
+new_names_FU1 &lt;- coalesce(unname(unlist(labels))[idx_FU1],
+                          colnames(r_table_FU1))
 
-kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
-<table>
-<caption>Correlation Matrix</caption>
+dimnames(r_table_FU1) &lt;- list(
+  paste0(seq_along(new_names_FU1), &quot;. &quot;, new_names_FU1),
+  seq_along(new_names_FU1))
+
+kable(r_table_FU1, caption = &quot;Correlation Matrix FU1&quot;)</code></pre>
+<table style="width:100%;">
+<caption>Correlation Matrix FU1</caption>
 <colgroup>
-<col width="13%" />
+<col width="14%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
 <col width="3%" />
+<col width="2%" />
+<col width="2%" />
 <col width="3%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
 <col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
+<col width="2%" />
 <col width="1%" />
 </colgroup>
 <thead>
@@ -1574,8 +3136,8 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<td align="left">1. original_AQ_social_anhedonia</td>
-<td align="left"></td>
+<td align="left">1. Org AQ Social Anhedonia</td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -1606,9 +3168,9 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="even">
-<td align="left">2. original_AQ_pattern</td>
+<td align="left">2. Org AQ Patterns</td>
 <td align="left">0.10*</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -1638,10 +3200,10 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="odd">
-<td align="left">3. original_AQ_social_cognition</td>
+<td align="left">3. Org AQ Social Cogntition</td>
 <td align="left">0.28***</td>
 <td align="left">0.16**</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -1670,11 +3232,11 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="even">
-<td align="left">4. original_AQ_social_discourse</td>
+<td align="left">4. Org AQ Social Discourse Convention</td>
 <td align="left">0.16**</td>
 <td align="left">0.25***</td>
 <td align="left">0.30***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -1702,12 +3264,12 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="odd">
-<td align="left">5. original_AQ_imagination</td>
+<td align="left">5. Org AQ Imagination Ability</td>
 <td align="left">0.15**</td>
 <td align="left">-0.09</td>
 <td align="left">0.25***</td>
 <td align="left">0.01</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -1734,13 +3296,13 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="even">
-<td align="left">6. new_AQ_social_anhedonia</td>
+<td align="left">6. AQ Social Anhedonia</td>
 <td align="left">1.00***</td>
 <td align="left">0.10*</td>
 <td align="left">0.28***</td>
 <td align="left">0.16**</td>
 <td align="left">0.15**</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -1766,14 +3328,14 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="odd">
-<td align="left">7. new_AQ_pattern</td>
+<td align="left">7. AQ Patterns</td>
 <td align="left">0.15**</td>
 <td align="left">0.97***</td>
 <td align="left">0.18***</td>
 <td align="left">0.27***</td>
 <td align="left">-0.10</td>
 <td align="left">0.15**</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -1798,7 +3360,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="even">
-<td align="left">8. new_AQ_social_cogition</td>
+<td align="left">8. AQ Social Cognition</td>
 <td align="left">0.34***</td>
 <td align="left">0.18***</td>
 <td align="left">0.93***</td>
@@ -1806,7 +3368,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.24***</td>
 <td align="left">0.34***</td>
 <td align="left">0.21***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -1830,7 +3392,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="odd">
-<td align="left">9. new_AQ_social_discourse</td>
+<td align="left">9. AQ Social Discourse Convention</td>
 <td align="left">0.17***</td>
 <td align="left">0.27***</td>
 <td align="left">0.35***</td>
@@ -1839,7 +3401,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.17***</td>
 <td align="left">0.30***</td>
 <td align="left">0.41***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -1862,7 +3424,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="even">
-<td align="left">10. new_AQ_imagination</td>
+<td align="left">10. AQ Imagination Ability</td>
 <td align="left">0.12*</td>
 <td align="left">-0.16**</td>
 <td align="left">0.27***</td>
@@ -1872,7 +3434,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">-0.17***</td>
 <td align="left">0.26***</td>
 <td align="left">-0.02</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -1894,7 +3456,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="odd">
-<td align="left">11. wss_magical_ideation_scores</td>
+<td align="left">11. WSS Magical Ideation</td>
 <td align="left">0.13**</td>
 <td align="left">0.32***</td>
 <td align="left">0.09</td>
@@ -1905,7 +3467,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.07</td>
 <td align="left">0.29***</td>
 <td align="left">-0.19***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -1926,7 +3488,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="even">
-<td align="left">12. wss_perceptual_aberration_score</td>
+<td align="left">12. WSS Perceptual Abberation</td>
 <td align="left">0.29***</td>
 <td align="left">0.32***</td>
 <td align="left">0.22***</td>
@@ -1938,7 +3500,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.32***</td>
 <td align="left">-0.06</td>
 <td align="left">0.63***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -1958,7 +3520,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="odd">
-<td align="left">13. spq_idea_of_reference</td>
+<td align="left">13. SPQ Ideas of Reference</td>
 <td align="left">0.16**</td>
 <td align="left">0.22***</td>
 <td align="left">0.20***</td>
@@ -1971,7 +3533,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">-0.10*</td>
 <td align="left">0.50***</td>
 <td align="left">0.39***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -1990,7 +3552,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="even">
-<td align="left">14. spq_suspiciousness</td>
+<td align="left">14. SPQ Suspisciousness</td>
 <td align="left">0.18***</td>
 <td align="left">0.23***</td>
 <td align="left">0.24***</td>
@@ -2004,7 +3566,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.49***</td>
 <td align="left">0.41***</td>
 <td align="left">0.63***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -2022,7 +3584,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="odd">
-<td align="left">15. spq_magical_thinking</td>
+<td align="left">15. SPQ Magical Thinking</td>
 <td align="left">0.06</td>
 <td align="left">0.21***</td>
 <td align="left">0.00</td>
@@ -2037,7 +3599,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.38***</td>
 <td align="left">0.38***</td>
 <td align="left">0.39***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -2054,7 +3616,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="even">
-<td align="left">16. spq_unusual_perception</td>
+<td align="left">16. SPQ Unusual Perceptual Experiences</td>
 <td align="left">0.22***</td>
 <td align="left">0.31***</td>
 <td align="left">0.23***</td>
@@ -2070,7 +3632,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.55***</td>
 <td align="left">0.53***</td>
 <td align="left">0.48***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -2086,7 +3648,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="odd">
-<td align="left">17. wss_social_anhedonia_score</td>
+<td align="left">17. WSS Social Anhedonia</td>
 <td align="left">0.61***</td>
 <td align="left">0.17***</td>
 <td align="left">0.26***</td>
@@ -2103,7 +3665,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.34***</td>
 <td align="left">0.19***</td>
 <td align="left">0.31***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -2118,7 +3680,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="even">
-<td align="left">18. wss_physical_anhedonia_score</td>
+<td align="left">18. WSS Physical Anhedonia</td>
 <td align="left">0.15**</td>
 <td align="left">0.02</td>
 <td align="left">0.18***</td>
@@ -2136,7 +3698,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.07</td>
 <td align="left">0.04</td>
 <td align="left">0.32***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -2150,7 +3712,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="odd">
-<td align="left">19. spq_no_close_friends</td>
+<td align="left">19. SPQ No Close Friends</td>
 <td align="left">0.44***</td>
 <td align="left">0.16**</td>
 <td align="left">0.29***</td>
@@ -2169,7 +3731,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.40***</td>
 <td align="left">0.59***</td>
 <td align="left">0.16***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -2182,7 +3744,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="even">
-<td align="left">20. spq_constricted_affect</td>
+<td align="left">20. SPQ Constricted Affect</td>
 <td align="left">0.40***</td>
 <td align="left">0.16**</td>
 <td align="left">0.22***</td>
@@ -2202,7 +3764,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.40***</td>
 <td align="left">0.11*</td>
 <td align="left">0.67***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -2214,7 +3776,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="odd">
-<td align="left">21. spq_social_anxiety</td>
+<td align="left">21. SPQ Social Anxiety</td>
 <td align="left">0.42***</td>
 <td align="left">0.10</td>
 <td align="left">0.28***</td>
@@ -2235,7 +3797,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">-0.02</td>
 <td align="left">0.45***</td>
 <td align="left">0.44***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -2246,7 +3808,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="even">
-<td align="left">22. MSS</td>
+<td align="left">22. MSS Disorganized</td>
 <td align="left">0.20***</td>
 <td align="left">0.15**</td>
 <td align="left">0.26***</td>
@@ -2268,7 +3830,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.35***</td>
 <td align="left">0.30***</td>
 <td align="left">0.36***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -2278,7 +3840,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="odd">
-<td align="left">23. spq_eccentric_behavior</td>
+<td align="left">23. SPQ Eccentric Behavior</td>
 <td align="left">0.29***</td>
 <td align="left">0.29***</td>
 <td align="left">0.28***</td>
@@ -2301,7 +3863,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.41***</td>
 <td align="left">0.48***</td>
 <td align="left">0.49***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -2310,7 +3872,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="even">
-<td align="left">24. spq_odd_speech</td>
+<td align="left">24. SPQ Odd Speech</td>
 <td align="left">0.12*</td>
 <td align="left">0.22***</td>
 <td align="left">0.25***</td>
@@ -2334,7 +3896,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.45***</td>
 <td align="left">0.49***</td>
 <td align="left">0.56***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
@@ -2342,7 +3904,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left"></td>
 </tr>
 <tr class="odd">
-<td align="left">25. visual_score</td>
+<td align="left">25. SeSS Visual Sensitvity</td>
 <td align="left">0.31***</td>
 <td align="left">0.29***</td>
 <td align="left">0.26***</td>
@@ -2367,14 +3929,14 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.32***</td>
 <td align="left">0.40***</td>
 <td align="left">0.38***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
 </tr>
 <tr class="even">
-<td align="left">26. auditory_score</td>
+<td align="left">26. SeSS Auditory Sensitivity</td>
 <td align="left">0.31***</td>
 <td align="left">0.24***</td>
 <td align="left">0.28***</td>
@@ -2400,13 +3962,13 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.36***</td>
 <td align="left">0.33***</td>
 <td align="left">0.78***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"></td>
 </tr>
 <tr class="odd">
-<td align="left">27. somatosensory_score</td>
+<td align="left">27. SeSS Somatosensory Sensitivity</td>
 <td align="left">0.23***</td>
 <td align="left">0.27***</td>
 <td align="left">0.27***</td>
@@ -2433,12 +3995,12 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.32***</td>
 <td align="left">0.73***</td>
 <td align="left">0.69***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 <td align="left"></td>
 </tr>
 <tr class="even">
-<td align="left">28. SeSS</td>
+<td align="left">28. SeSS Overall Sensitivity</td>
 <td align="left">0.32***</td>
 <td align="left">0.29***</td>
 <td align="left">0.30***</td>
@@ -2466,11 +4028,11 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.92***</td>
 <td align="left">0.91***</td>
 <td align="left">0.88***</td>
-<td align="left"></td>
+<td align="left">—</td>
 <td align="left"></td>
 </tr>
 <tr class="odd">
-<td align="left">29. ASI_score</td>
+<td align="left">29. ASI Increased Significance</td>
 <td align="left">0.06</td>
 <td align="left">0.34***</td>
 <td align="left">0.02</td>
@@ -2499,7 +4061,7 @@ kable(r_table, caption = &quot;Correlation Matrix&quot;)</code></pre>
 <td align="left">0.25***</td>
 <td align="left">0.27***</td>
 <td align="left">0.31***</td>
-<td align="left"></td>
+<td align="left">—</td>
 </tr>
 </tbody>
 </table>
